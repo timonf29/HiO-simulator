@@ -1,0 +1,662 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Leitstelle Berlin HiO</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap">
+<style>
+/* Layout: Statusleiste oben, Reiter, darunter Listen wie an einem Einsatzleitplatz */
+:root{--bg:#eef1f4;--card:#fff;--fg:#14202e;--mut:#556579;--line:#d3dae3;--red:#c4161c;--onred:#fff;--warn:#e7f000;--ok:#137a46;--bad:#b3261e}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f151d;--card:#18212c;--fg:#e8eef5;--mut:#9aabbf;--line:#2b3949;--red:#e8474c;--onred:#14080a;--ok:#4cc98a;--bad:#ff8279;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f151d;--card:#18212c;--fg:#e8eef5;--mut:#9aabbf;--line:#2b3949;--red:#e8474c;--onred:#14080a;--ok:#4cc98a;--bad:#ff8279;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:15px/1.45 Barlow,system-ui,sans-serif}
+.wrap{max-width:1000px;margin:auto;padding-block:16px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;margin:0;line-height:1.1;text-wrap:balance}
+h1{font-size:30px}h2{font-size:22px;margin:22px 0 10px}h3{font-size:18px}
+.stripe{height:8px;background:repeating-linear-gradient(135deg,var(--red) 0 16px,var(--warn) 16px 32px);margin-bottom:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.between{justify-content:space-between}
+.mut{color:var(--mut)}.small{font-size:13px}.ok{color:var(--ok)}.bad{color:var(--bad)}
+button{font:600 14px Barlow,sans-serif;padding:8px 13px;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:4px;cursor:pointer}
+button.p{background:var(--red);border-color:var(--red);color:var(--onred)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+input,select{font:inherit;padding:8px;border:1px solid var(--line);border-radius:4px;background:var(--card);color:var(--fg);max-width:100%}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin-top:12px}
+.stats>div{background:var(--card);padding:8px 10px;min-width:0}
+.stats b{display:block;font:700 21px "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.bar{height:5px;background:var(--line)}.bar i{display:block;height:100%;background:var(--red)}
+nav{display:flex;gap:4px;overflow-x:auto;margin:16px 0 4px;border-bottom:2px solid var(--line)}
+nav button{border:0;background:none;border-radius:0;white-space:nowrap;border-bottom:3px solid transparent}
+nav button.on{border-bottom-color:var(--red)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:12px;display:flex;flex-direction:column;gap:7px;min-width:0}
+.card .row.end{margin-top:auto}
+.tag{font:700 13px "Barlow Condensed",sans-serif;letter-spacing:.04em;border:1px solid var(--line);padding:1px 7px;border-radius:3px;white-space:nowrap}
+.tag.me{background:var(--red);border-color:var(--red);color:var(--onred)}
+.msg{background:var(--card);border:2px solid var(--red);padding:9px 12px;margin-top:12px}
+.tbl{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+td,th{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line)}
+details{background:var(--card);border:1px solid var(--line);margin-bottom:6px;padding:9px 12px}
+summary{cursor:pointer;font-weight:600}
+.slot{padding:7px 0;border-top:1px solid var(--line)}
+@media(max-width:560px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.clock{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;background:#14202e;color:#fff;padding:10px 14px;margin-top:12px;border-radius:4px}
+.clock b{font:700 34px "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;line-height:1}
+.clock button{background:transparent;color:#fff;border-color:#52647b}.clock button.p{background:#c4161c;border-color:#c4161c;color:#fff}
+.meter{height:7px;background:var(--line);border-radius:4px;overflow:hidden}.meter i{display:block;height:100%;background:var(--ok)}
+.meter.mid i{background:#c98a00}.meter.low i{background:var(--bad)}
+.news{display:flex;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+.dot{flex:none;width:10px;height:10px;border-radius:50%;margin-top:6px;background:var(--line)}.dot.good{background:var(--ok)}.dot.bad{background:var(--bad)}
+#pop{position:fixed;inset:0;z-index:20;background:rgba(5,10,18,.6);display:flex;align-items:center;justify-content:center;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px))}
+#pop[hidden]{display:none}
+#pop .box.bad,#pop .box.good{color:var(--fg)}
+#pop .box{background:var(--card);border-top:8px solid var(--ok);border-radius:4px;padding:18px;width:100%;max-width:440px;max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:10px}
+#pop .box.bad{border-top-color:var(--bad)}
+.line{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0;padding-left:18px;font-size:13px}.line li.nw{font-weight:700}
+tr.mine td{font-weight:700;color:var(--red)}
+.chart{display:flex;gap:2px;height:80px;align-items:stretch;background:var(--card);border:1px solid var(--line);padding:6px}
+.chart span{flex:1;position:relative;min-width:0}.chart i{position:absolute;left:0;right:0}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:9}
+.clock{position:sticky;top:env(safe-area-inset-top,0px);z-index:8}
+@media(max-width:560px){h1{font-size:26px}button{min-height:44px;padding:8px 12px}input,select{font-size:16px;min-height:44px;box-sizing:border-box}.clock{padding:8px 10px;gap:6px 10px}.clock b{font-size:28px}.clock>.row:last-child{width:100%;flex-wrap:nowrap;gap:4px}.clock>.row:last-child button{flex:1;padding:6px 2px;min-height:40px}nav button{padding:10px 12px}.card .row.end button{flex:1 1 auto}.grid{grid-template-columns:1fr}#pop .box button{min-height:48px}}
+html{-webkit-text-size-adjust:100%}
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+nav{position:relative;scrollbar-width:none}nav::-webkit-scrollbar{display:none}
+label.small{display:block;margin-top:4px}
+.card details{margin:0;padding:7px 10px}
+.card details select{width:100%;box-sizing:border-box;margin:4px 0}
+.clk2{opacity:.8;font-size:12px}
+.dayb{flex:0 0 100%;height:4px;background:#34465c;border-radius:2px;overflow:hidden}.dayb i{display:block;height:100%;background:#e7f000}
+.wk{display:grid;grid-template-columns:1fr auto auto auto;gap:4px 12px}
+@media(max-width:700px){
+ nav{position:fixed;left:0;right:0;bottom:0;z-index:12;margin:0;gap:0;background:var(--card);border-top:1px solid var(--line);border-bottom:0;padding:0 max(4px,env(safe-area-inset-right)) env(safe-area-inset-bottom,0px) max(4px,env(safe-area-inset-left));scroll-snap-type:x proximity;box-shadow:0 -2px 8px rgba(0,0,0,.12)}
+ nav button{flex:0 0 auto;min-height:54px;padding:6px 15px;border-bottom:0;border-top:3px solid transparent;scroll-snap-align:center}
+ nav button.on{border-top-color:var(--red);border-bottom-color:transparent}
+ .wrap{padding-bottom:calc(90px + env(safe-area-inset-bottom,0px))}
+ .tbl table{font-size:13px}td,th{padding:6px 5px}
+}
+@media(max-width:560px){
+ #pop{align-items:flex-end;padding:16px 0 0}
+ #pop .box{max-width:none;border-radius:14px 14px 0 0;padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))}
+ .wk{grid-template-columns:1fr auto}
+}
+/* Gestaltung: Leitstelle Berlin. Battenburg-Band, Funkrufschilder, Statuskante an Karten */
+:root{--ink:#101820;--amber:#c98a00}
+.stripe{height:24px;background:conic-gradient(var(--red) 25%,var(--warn) 0 50%,var(--red) 0 75%,var(--warn) 0) 0 0/24px 24px;margin-bottom:18px;border-radius:2px}
+h1{font-size:38px;letter-spacing:-.01em}
+h2{font-size:25px;margin:28px 0 10px}
+button{border-radius:5px;transition:transform .08s}
+button:active:not(:disabled){transform:translateY(1px)}
+button.p{box-shadow:inset 0 -2px 0 rgba(0,0,0,.25)}
+.clock{background:var(--ink);border-radius:6px;transition:background .6s}
+.clock b{color:var(--warn);letter-spacing:.02em;transition:color .6s}
+.clock.night{background:#090d13}.clock.night b{color:#8ea3bb}
+.stats{border-radius:6px;overflow:hidden}.stats b{font-size:24px}
+.card{border-radius:6px;border-left:5px solid var(--line)}
+.card.s-free{border-left-color:var(--ok)}.card.s-job{border-left-color:var(--red)}.card.s-hu{border-left-color:var(--amber)}
+.tag.plate{background:var(--ink);color:var(--warn);border-color:#3b4c61;font-size:16px;letter-spacing:.08em;padding:2px 9px;border-radius:4px}
+nav button{font-size:15px}nav button.on{color:var(--red)}
+.msg{border:0;border-left:6px solid var(--red);border-radius:4px}
+th{font-weight:600;color:var(--mut)}
+.meter i,.bar i{transition:width .5s}
+@keyframes popin{from{transform:translateY(10px);opacity:0}}
+#pop .box{animation:popin .16s ease-out}
+@media(min-width:561px){#pop .box{border-radius:6px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* Anmeldung */
+label.row.small{display:flex;flex-wrap:nowrap;align-items:center;gap:10px;margin-top:8px}input[type=checkbox]{width:22px;height:22px;min-height:0;flex:none;margin:0}
+.login{max-width:420px;margin:12px auto 0}.login h1{margin-bottom:8px}.login .card{gap:10px;margin-top:14px;border-left-width:1px}
+.sso{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:50px;font:600 16px Barlow,sans-serif;border-radius:6px;box-sizing:border-box;padding:10px 16px}
+.sso svg{width:20px;height:20px;flex:none}
+.sso.g{background:#fff;color:#1f1f1f;border:1px solid #747775}
+.sso.d{background:#5865f2;color:#fff;border-color:#5865f2}.sso.d:hover{background:#4752c4}
+.sso.m{background:var(--card);color:var(--fg);border:1px solid var(--fg)}.sso.m svg{fill:none;stroke:currentColor}
+.or{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:13px}.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .sso.g{background:#131314;color:#e3e3e3;border-color:#8e918f}}
+:root[data-theme="dark"] .sso.g{background:#131314;color:#e3e3e3;border-color:#8e918f}
+</style>
+<div class="wrap"><div class="stripe"></div><main id="app"><p>Spielstand wird geladen …</p></main></div>
+<div id="pop" hidden></div>
+<script>
+// Typen: Preis neu, Gebrauchtpreis, Miete/Tag, Kosten/Tag besetzt, Vergütung/Tag, Standkosten/Tag, Mindestansehen
+const T={
+RTW:{n:"Rettungswagen",buy:230000,used:75000,lease:410,cost:1950,pay:2450,idle:60,rep:0},
+NEF:{n:"Notarzteinsatzfahrzeug",buy:165000,used:65000,lease:300,cost:3300,pay:3950,idle:45,rep:40},
+ITW:{n:"Intensivtransportwagen",buy:420000,used:170000,lease:760,cost:4900,pay:5950,idle:110,rep:52},
+LNA:{n:"LNA-Dienst mit KdoW",buy:85000,used:35000,lease:150,cost:600,pay:900,idle:25,rep:60},
+ORGL:{n:"OrgL-Dienst mit KdoW",buy:85000,used:35000,lease:150,cost:320,pay:520,idle:25,rep:68},
+RTH:{n:"Rettungshubschrauber",buy:9500000,used:3800000,lease:8600,cost:11500,pay:15200,idle:900,rep:78,air:1},
+ITH:{n:"Intensivtransporthubschrauber",buy:11500000,used:4600000,lease:10500,cost:13500,pay:17900,idle:1100,rep:88,air:1}};
+// Hauptuntersuchung (HU) extern pro Fahrzeug (Spielannahme)
+const HUK={RTW:2600,ORGL:900,NEF:2100,LNA:900,ITW:3900,RTH:48000,ITH:56000};
+// Stand 2023, Abgeordnetenhaus-Drucksache 19/16675: Nummer|Name|RTW|NEF
+const DATA={
+"Charlottenburg-Wilmersdorf":"3300|Suarez|3|1;3304|Westend|1|0;3390|Lietzow|2|0;3400|Wilmersdorf|3|0;3404|Schmargendorf|1|0;3500|Ranke|2|0;3600|Charlottenburg-Nord|2|1",
+"Friedrichshain-Kreuzberg":"1200|Friedrichshain|3|1;1204|Am Friedrichshain|2|0;1500|Urban|5|1;1600|Kreuzberg|4|1",
+"Marzahn-Hellersdorf":"6100|Marzahn|4|1;6110|Alt-Marzahn|1|0;6120|Biesdorf|1|0;6200|Hellersdorf|3|1;6204|Kaulsdorf|1|0",
+"Lichtenberg":"6400|Lichtenberg|3|1;6402|Herzberge|1|0;6310|Hohenschönhausen|2|0;6320|Falkenberg|1|1;6330|Wartenberg|1|0;6490|Rummelsburg|1|0;6500|Karlshorst|2|0",
+"Mitte":"1100|Lehrrettungswache|4|1;1110|Mitte|1|0;1400|Moabit|1|0;1700|Tiergarten|2|0;1704|Scharnhorststraße|0|1;2100|Schillerpark|3|1;2500|Wedding|3|0;3503|Budapester Straße|1|0;3504|Tiergarten-Süd|1|0",
+"Neukölln":"5100|Neukölln|4|1;5200|Buckow|3|1;5210|Rudow|1|0",
+"Pankow":"1300|Prenzlauer Berg|3|0;1310|Schieritzstraße|1|0;2600|Pankow|2|1;2604|Pankow Mitte|1|0;2630|Blankenfelde|1|0;2640|Wilhelmsruh|1|0;2704|Buch|1|0;2720|Karow|1|0;6300|Weißensee|3|1",
+"Reinickendorf":"2200|Wittenau|3|0;2202|Schönholz|1|0;2300|Hermsdorf|2|1;2320|Frohnau|1|0;2400|Tegel|2|1;2420|Tegelort|1|0",
+"Spandau":"3100|Spandau-Nord|2|1;3103|Lynar|1|0;3104|Falkenhagener Feld|1|0;3110|Staaken|1|0;3200|Spandau-Süd|4|1;3220|Kladow|1|0;3690|Siemensstadt|1|0",
+"Steglitz-Zehlendorf":"4100|Zehlendorf|2|1;4200|Steglitz|2|0;4500|Wannsee|2|0;4600|Lichterfelde|3|0;4604|Lankwitz|1|0",
+"Tempelhof-Schöneberg":"3490|Friedenau|1|0;4300|Tempelhof|2|1;4390|Mariendorf|2|0;4400|Schöneberg|4|1;4700|Marienfelde|3|1;4710|Lichtenrade|2|0;4790|Marienfelde-Süd|1|0",
+"Treptow-Köpenick":"5300|Treptow|3|1;5304|Bohnsdorf|1|0;5330|Altglienicke|1|0;5390|Adlershof|1|0;5400|Köpenick|3|1;5404|Salvador-Allende-Straße|1|0;5410|Friedrichshagen|1|0;5490|Rahnsdorf|1|0"};
+const PARTNER={2604:"MHD",2720:"MHD",3390:"MHD",3490:"DRK",3690:"DRK",4790:"JUH",5404:"ASB",5490:"ASB",6490:"ASB",1704:"Bundeswehr"};
+const W=[],S=[];
+function wache(id,name,bez){let w=W.find(x=>x.id===id);if(!w){w={id,name,bez};W.push(w)}return w}
+function slot(w,t,i,own,sim){S.push({k:w+"-"+t+"-"+i,w,t,own,sim})}
+for(const b in DATA)for(const r of DATA[b].split(";")){const[id,n,r1,n1]=r.split("|");wache(+id,n,b);for(let i=1;i<=+r1;i++)slot(+id,"RTW",i,PARTNER[id]||"Feuerwehr");for(let i=1;i<=+n1;i++)slot(+id,"NEF",i,PARTNER[id]||"Feuerwehr")}
+wache(6407,"Sana Klinikum Lichtenberg","Lichtenberg");wache(4206,"Charité Campus Benjamin Franklin","Steglitz-Zehlendorf");wache(6106,"Unfallkrankenhaus Berlin","Marzahn-Hellersdorf");wache(2706,"Helios Klinikum Buch","Pankow");
+slot(4206,"RTH",1,"DRF");slot(2706,"RTH",1,"DRF");slot(6106,"ITH",1,"DRF");
+// Spielannahmen (keine echte Stationierung)
+[[6106,"ITW","DRK"],[4206,"ITW","JUH"],[1100,"ITW","ASB"],[2704,"ITW","MHD"],[6407,"NAW","ASB"],[3500,"NAW","DRK"],[1100,"LNA","Feuerwehr"],[4400,"LNA","Feuerwehr"],[1100,"ORGL","Feuerwehr"],[3200,"ORGL","DRK"],[5100,"ORGL","JUH"],[2400,"ORGL","ASB"]].forEach((a,i)=>{if(a[1]!=="NAW")slot(a[0],a[1],"s"+i,a[2],1)});
+let n=0;S.filter(s=>s.t==="RTW"&&s.own==="Feuerwehr").forEach((s,i)=>{if(i%4===1){s.own=["DRK","JUH","ASB","MHD"][n++%4]}});
+const BASE=Object.fromEntries(S.map(s=>[s.k,s.own]));
+const KONK={DRK:62,MHD:58,JUH:56,ASB:48,Feuerwehr:70,DRF:80,ADAC:84};
+const HIOS=["DRK","MHD","ASB","JUH"];
+const FW_REP=55;
+const PARTNERS=["Feuerwehr","Bundeswehr"],isPartner=o=>PARTNERS.includes(o);
+
+const eur=v=>Math.round(v).toLocaleString("de-DE")+" €";
+const fr1=v=>(Math.round(v*10)/10).toFixed(1).replace(".",",");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const clamp=v=>Math.max(0,Math.min(100,v));
+const SL=k=>S.find(s=>s.k===k)||(G&&G.extra[k]), WA=id=>W.find(w=>w.id===id);
+const TPS=24,DAY=1440, EPOCH=Date.UTC(2027,0,1);
+const dt=m=>new Date(EPOCH+m*60000), z=n=>String(n).padStart(2,"0");
+const fD=m=>{const d=dt(m);return z(d.getUTCDate())+"."+z(d.getUTCMonth()+1)+"."+d.getUTCFullYear()};
+const fT=m=>{const d=dt(m);return z(d.getUTCHours())+":"+z(d.getUTCMinutes())};
+const fDT=m=>fD(m)+", "+fT(m)+" Uhr";
+const WD=["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag"];
+const DUR=[[30,"30 Tage"],[60,"60 Tage"],[90,"3 Monate"],[180,"6 Monate"],[365,"1 Jahr"],[730,"2 Jahre"],[1095,"3 Jahre"],[1460,"4 Jahre"],[1825,"5 Jahre"]];
+const durName=d=>(DUR.find(x=>x[0]===d)||[0,d+" Tage"])[1];
+const left=m=>{const h=Math.max(0,Math.ceil((m-G.t)/60));return h<48?h+" Std.":h<24*90?Math.ceil(h/24)+" Tage":h<24*730?Math.round(h/24/30.4)+" Monate":(h/24/365).toFixed(1).replace(".",",")+" Jahre"};
+
+// Ereignisse: s = Zufriedenheit, r = Ansehen, m = Geld, o = Entscheidungen
+// Kleine Ereignisse ändern nur die Zufriedenheit (Eintrag: Titel, Text, Zufriedenheit, 0, Geld). Das Ansehen ändern Verträge, Großereignisse und Absagen.
+const GOOD=[
+["Reanimation erfolgreich","Deine Besatzung hat einen Patienten ins Leben zurückgeholt.",12,0,0],
+["Dankesbrief","Eine Familie bedankt sich schriftlich bei deiner Besatzung.",8,0,0],
+["Positiver Zeitungsbericht","Eine Berliner Zeitung berichtet über deine Wache.",7,0,0],
+["Spende eingegangen","Ein Förderer unterstützt die Arbeit auf dieser Wache.",4,0,[800,4000]],
+["Schnelle Eintreffzeiten","Die Leitstelle lobt die kurzen Ausrückzeiten.",9,0,0],
+["Geburt im Fahrzeug","Mutter und Kind sind wohlauf. Die Besatzung ist stolz.",10,0,0],
+["Qualitätsprüfung bestanden","Hygiene und Ausrüstung waren ohne Beanstandung.",8,0,0],
+["Starkes Teamklima","Der Dienstplan ist für den ganzen Monat voll besetzt.",7,0,0],
+["Saubere Übergabe","Die Notaufnahme lobt die Übergabe: kurz, vollständig, ruhig.",5,0,0],
+["Fortbildung mit Bestnote","Die Besatzung hat den Reanimationskurs als Beste ihres Jahrgangs abgeschlossen.",7,0,0],
+["Lob vom Notarzt","Der Notarzt bedankt sich für die gute Zusammenarbeit am Einsatzort.",6,0,0],
+["Schulklasse sammelt","Eine Schulklasse hat Geld für die Wache gesammelt.",4,0,[300,1500]],
+["Grillfest der Nachbarn","Die Nachbarschaft lädt die Besatzung zum Grillen ein.",5,0,0],
+["Neue Funkgeräte","Das Land ersetzt die alten Funkgeräte kostenlos.",6,0,0],
+["Ruhige Nachtschicht","Alle Einsätze liefen glatt, die Besatzung ist ausgeschlafen.",4,0,0],
+["Applaus von Passanten","Nach einem schwierigen Einsatz klatschen Passanten der Besatzung zu.",4,0,0],
+["Neue Kaffeemaschine","Ein Nachbar stiftet der Wache eine Kaffeemaschine.",3,0,[100,400]]];
+const BAD=[
+{n:"Motorschaden",x:"Das Fahrzeug springt nicht an.",air:"Triebwerkswarnung",o:[["Sofort reparieren",-3,0,-3000],["Günstige Werkstatt, längerer Ausfall",-14,0,-900]]},
+{n:"Krankheitswelle",x:"Mehrere Kräfte der Besatzung sind krank.",o:[["Leihpersonal bezahlen",-2,0,-1600],["Schichten unbesetzt lassen",-18,0,0]]},
+{n:"Beschwerde eines Patienten",x:"Jemand beschwert sich über den Umgang im Einsatz.",o:[["Persönlich entschuldigen und nachschulen",-3,0,-600],["Beschwerde zurückweisen",-11,0,0]]},
+{n:"Defekter Defibrillator",x:"Beim Fahrzeugcheck fällt der Defi aus.",o:[["Neues Gerät kaufen",1,0,-5500],["Leihgerät nehmen",-7,0,-600]]},
+{n:"Besatzung fordert Zulage",x:"Das Team ist wegen vieler Überstunden unzufrieden.",o:[["Einmalzulage zahlen",8,0,-1800],["Ablehnen",-15,0,0]]},
+{n:"Verkehrsunfall auf Alarmfahrt",x:"Blechschaden an einer Kreuzung. Niemand wurde verletzt.",s:-10,r:0,m:[-3500,-800]},
+{n:"Verspätetes Eintreffen",x:"Die Hilfsfrist wurde deutlich überschritten.",s:-12,r:0},
+{n:"Dokumentationsfehler",x:"Einsatzprotokolle waren unvollständig.",s:-7,r:0,m:[-900,-200]},
+{n:"Defekte Klimaanlage",x:"Im Fahrgastraum wird es unerträglich heiß.",o:[["Reparieren lassen",-1,0,-1200],["Aushalten",-9,0,0]]},
+{n:"Funkausfall",x:"Der Funk fällt mitten im Dienst aus.",o:[["Techniker rufen",-2,0,-900],["Mit dem Handy behelfen",-10,0,0]]},
+{n:"Streit im Team",x:"Zwei Kräfte reden nicht mehr miteinander.",o:[["Gespräch mit Moderation",2,0,-500],["Laufen lassen",-12,0,0]]},
+{n:"Diebstahl aus dem Fahrzeug",x:"Aus dem geparkten Fahrzeug fehlt Ausrüstung.",o:[["Anzeigen und Ausrüstung ersetzen",-2,0,-1500],["Ersatz selbst zusammensuchen",-8,0,-300]]},
+{n:"Rettungsgasse blockiert",x:"Falschparker und Autos verzögern die Anfahrt.",s:-6,r:0},
+{n:"Reifenpanne",x:"Auf der Rückfahrt platzt ein Reifen.",s:-5,r:0,m:[-600,-200]},
+{n:"Klinik überlastet",x:"Vor der Notaufnahme wartet die Besatzung fast zwei Stunden.",s:-5,r:0},
+{n:"Glatteis",x:"Die Besatzung fährt mit Schritttempo über spiegelglatte Straßen.",s:-4,r:0},
+{n:"Fehlalarm",x:"Der dritte Einsatz in der Nacht endet mit einem Fehlalarm.",s:-3,r:0},
+{n:"Hygienemängel",x:"Bei der Kontrolle fallen Mängel im Fahrgastraum auf.",s:-6,r:0,m:[-700,-200]},
+{n:"Überstundenberg",x:"Das Team hat über 100 Überstunden angesammelt.",s:-7,r:0}];
+
+// Stützpunkte: echte Straßen in Berliner Gewerbegebieten, Preise und Plätze sind Spielannahmen
+const BASES=[
+{s:"Wolfener Straße 32",p:"12681 Berlin",b:"Marzahn",price:1350000,cap:4,max:10,ep:140000},
+{s:"Nonnendammallee 82",p:"13599 Berlin",b:"Spandau",price:1500000,cap:6,max:12,ep:160000},
+{s:"Gottlieb-Dunkel-Straße 21",p:"12099 Berlin",b:"Tempelhof",price:1050000,cap:3,max:6,ep:110000},
+{s:"Rudower Chaussee 44",p:"12489 Berlin",b:"Adlershof",price:1500000,cap:8,max:16,ep:190000},
+{s:"Lengeder Straße 19",p:"13407 Berlin",b:"Reinickendorf",price:1200000,cap:4,max:8,ep:120000},
+{s:"Bornitzstraße 73",p:"10365 Berlin",b:"Lichtenberg",price:780000,cap:2,max:5,ep:95000},
+{s:"Köpenicker Straße 325",p:"12555 Berlin",b:"Köpenick",price:950000,cap:3,max:7,ep:100000},
+{s:"Motardstraße 54",p:"13629 Berlin",b:"Siemensstadt",price:1100000,cap:4,max:9,ep:125000}];
+const BUDGET=1732500,FEE=2500,FREMD=150;
+// Eigene Werkstatt: Bau, Betrieb pro Tag, parallele Plätze, Anteil vom Externpreis, Dauer in Tagen
+const WK={build:350000,day:200,slots:2,own:.27,ownDays:1,extDays:2,warn:14,pen:.5};
+const wDay=()=>G.werk?WK.day:0;
+const huDate=d=>Math.floor((G.t+d*DAY)/DAY)*DAY+360;
+const huCostExt=f=>HUK[f.t], huCostOwn=f=>Math.round(HUK[f.t]*WK.own/10)*10;
+const hsOwn=()=>G.fleet.filter(f=>f.hs&&f.hs.own).length;
+const B=()=>BASES[G.base];
+const hqText=()=>B().s+", "+B().p+" ("+B().b+")";
+const expCost=()=>Math.round(B().ep*(1+.1*(G.ext||0))/1000)*1000;
+const usedSp=()=>G.fleet.filter(f=>!f.hs&&!G.jobs.some(j=>j.f===f.id)).length;
+const bInfo=i=>{const b=BASES[i],rest=BUDGET-b.price-FEE,n=Math.max(0,Math.floor(rest/T.RTW.buy));return`<b>${b.cap} Stellplätze</b>, ausbaubar bis ${b.max} (ab ${eur(b.ep)} je Platz).<br>Nach Stützpunkt und Vertrag bleiben ${eur(rest)}: ${n} neue RTW, davon sofort parkbar ${Math.min(n,b.cap)}.`};
+// Mehr Ansehen bringt längere Verträge
+const maxDur=()=>G.rep<20?90:G.rep<30?180:G.rep<40?365:G.rep<55?730:G.rep<65?1095:G.rep<80?1460:1825;
+const longDur=()=>{const a=DUR.map(d=>d[0]).filter(d=>d>=90&&d<=maxDur());return a[Math.floor(Math.pow(Math.random(),.7)*a.length)]};
+const shortDur=()=>pick([14,21,30,45,59]);
+const vertChance=()=>G.rep<20?.85:G.rep<35?.55:G.rep<55?.3:.12;
+let G=null,tab="zentrale",flash="",filter="",open={},resetArm=0,ref=null,saving=false,dirty=false,saveInfo="",oldName=null,lastReal=Date.now(),down=false,pending=false,lastSync=0,lastLocal=0;
+function fresh(name,kurz,base){const g={v:3,base,name,kurz,t:480,speed:1,popMode:"alle",cash:BUDGET-BASES[base].price,cap:BASES[base].cap,ext:0,rep:0,city:false,fleet:[],next:1,jobs:[],offers:[],reqs:[],taken:{},konk:{...KONK},news:[],extra:{},below:[],nextBig:0,pop:[],hist:[],nextOffer:0,nextEv:0,ts:0,werk:0,fwNeed:{},nextFw:0};
+ g.news.push({t:480,k:"",h:"Gründung",x:name+" wurde gegründet. Stützpunkt für "+eur(BASES[base].price)+" gekauft: "+BASES[base].s+", "+BASES[base].p+" ("+BASES[base].cap+" Stellplätze)."});return g}
+const owner=s=>G.jobs.some(j=>j.k===s.k)?"ICH":(G.taken[s.k]||BASE[s.k]);
+const orgRep=o=>G.konk[o]||60;
+// 0 = nicht verdrängbar, 1 = leicht
+const kickP=o=>Math.max(0,Math.min(1,(G.rep-orgRep(o)+40)/60));
+function ranking(w,t){const a=S.filter(s=>s.w===w&&s.t===t).map(s=>({k:s.k,sim:s.sim,own:owner(s)}));
+ G.jobs.map(j=>G.extra[j.k]).filter(x=>x&&x.w===w&&x.t===t).sort((x,y)=>x.rank-y.rank).forEach(x=>a.splice(Math.min(x.rank-1,a.length),0,{k:x.k,own:"ICH"}));return a}
+// Reihenfolge so, wie sie mit dir auf Position k aussieht
+function lineup(k){const s=SL(k),a=ranking(s.w,s.t);let i=a.findIndex(e=>e.k===k);if(i<0){i=Math.min(s.rank-1,a.length);a.splice(i,0,{k})}a[i]={k,own:"ICH",nw:1};return{i:i+1,n:a.length,a}}
+const hasRoom=(w,t)=>!Object.values(G.extra).some(x=>x.w===w&&x.t===t);
+function addExtra(w,t){const n=ranking(w,t).length+1,rank=Math.max(1,Math.min(n,n-Math.round((n-1)*G.rep/100*(.6+Math.random()*.5)))),k="Z"+(G.next++);G.extra[k]={k,w,t,rank,zus:1};return G.extra[k]}
+const rankBonus=r=>r===1?1.06:r===2?1.03:1;
+const free=t=>G.fleet.filter(f=>f.t===t&&!f.hs&&!G.jobs.some(j=>j.f===f.id));
+const fname=f=>f?G.kurz+" "+f.t+" "+f.nr:"";
+const where=k=>{const s=SL(k);return"Wache "+s.w+" "+WA(s.w).name};
+function news(h,x,k="",popup=false,extra={}){G.news.unshift({t:G.t,k,h,x});G.news.length=Math.min(G.news.length,150);
+ const want=extra.o||extra.force||(popup&&(G.popMode==="alle"||(G.popMode==="schlecht"&&k==="bad")));
+ if(want)G.pop.push({t:G.t,k,h,x,...extra})}
+const rep=d=>{if(G.city)G.rep=clamp(G.rep+d)};
+// Fahrzeugzustand: t = Zufriedenheit, auf die sich ein Vertrag einpendelt, r = Ansehen pro Tag
+const QUAL={neu:{t:72,r:.02},leasen:{t:70,r:0},gebraucht:{t:60,r:-.05}};
+const qOf=j=>QUAL[(G.fleet.find(f=>f.id===j.f)||{}).q]||QUAL.leasen;
+const repDay=()=>G.jobs.length?G.jobs.reduce((a,j)=>a+.16+(j.sat-70)*.003+qOf(j).r,0)/Math.sqrt(G.jobs.length):0;
+const payNow=j=>Math.round(j.pay*(j.sat>=85?1.04:j.sat<40?.95:1));
+function dailyParts(){let inc=0,out=120+60*G.fleet.length+wDay()+FREMD*Math.max(0,usedSp()-G.cap);for(const j of G.jobs){if(j.gap)continue;inc+=payNow(j);out+=T[j.t].cost}
+ for(const f of G.fleet){if(!f.hs&&!G.jobs.some(j=>j.f===f.id))out+=T[f.t].idle;if(f.how==="geleast")out+=T[f.t].lease}
+ if(G.city)inc+=Math.round(100+G.rep*G.rep*0.12);return{inc,out}}
+function mkOffer(force,fixed){
+ const types=Object.keys(T).filter(t=>T[t].rep<=G.rep);if(!types.length)return;
+ const mine=types.filter(x=>G.fleet.some(f=>f.t===x));
+ const t=force||(Math.random()<.7&&mine.length?pick(mine):pick(types));
+ let sl,out=null,vert=0;
+ if(fixed){sl=SL(fixed);if(!sl.zus)out=owner(sl)}
+ else{const held=S.filter(s=>s.t===t&&owner(s)!=="ICH"&&!isPartner(owner(s))&&!G.offers.some(o=>o.k===s.k));
+  const repl=held.filter(s=>Math.random()<kickP(owner(s)));
+  if(held.length&&(force||Math.random()<vertChance())){sl=pick(held);out=owner(sl);vert=1}
+  else if(repl.length&&Math.random()<.55){sl=pick(repl);out=owner(sl)}
+  else{const ws=[...new Set(S.filter(s=>s.t===t).map(s=>s.w))].filter(w=>hasRoom(w,t));if(!ws.length)return;sl=addExtra(pick(ws),t)}}
+ const dur=vert?shortDur():longDur();
+ const f=vert?.9:dur<=180?1.03:dur<=730?1:.97;
+ const pay=Math.round(T[sl.t].pay*f*(.97+Math.random()*.07)*rankBonus(lineup(sl.k).i)/10)*10;
+ G.offers.push({id:G.next++,k:sl.k,t:sl.t,out,vert,ren:fixed?1:0,pay,dur,got:G.t,bis:G.t+rnd(72,240)*60});
+ news("Neuer Auftrag",sl.t+" auf "+where(sl.k)+", "+(fixed?"Verlängerung":vert?"Vertretung für "+out:out?"Ersatz für "+out:"Zusatz")+", Laufzeit "+durName(dur)+".")}
+function start(k,t,pay,dur){const f=free(t).sort((a,b)=>(b.hu||0)-(a.hu||0))[0];if(!f)return false;const sl=SL(k),prev=sl.zus?null:owner(sl),of=G.offers.find(o=>o.k===k),ren=of&&of.ren,vert=of?of.vert:0;
+ G.jobs.push({k,t,f:f.id,pay,dur,prev,vert,from:G.t,end:G.t+dur*DAY,sat:70});G.offers=G.offers.filter(o=>o.k!==k);
+ if(prev&&!ren&&!vert&&!isPartner(prev))G.konk[prev]=Math.max(25,orgRep(prev)-1);
+ if(G.jobs.length===1)G.nextEv=G.t+rnd(4,12)*60;
+ news("Dienstbeginn",fname(f)+" besetzt "+where(k)+" als "+lineup(k).i+". "+t+" bis "+fD(G.t+dur*DAY)+"."+(vert?" Vertretung für "+prev+".":prev&&!ren?" "+prev+" muss abrücken.":""));return true}
+function endJob(j){G.jobs=G.jobs.filter(x=>x!==j)}
+function doEvent(){const j=pick(G.jobs);if(!j)return;const air=T[j.t].air,f=G.fleet.find(f=>f.id===j.f),pre=fname(f)+", "+where(j.k)+": ";
+ if(Math.random()<.45+(j.sat-70)*.003-(f&&f.q==="gebraucht"?.08:0)){const e=pick(air?GOOD.filter(g=>g[0]!=="Geburt im Fahrzeug"):GOOD),m=e[4]?rnd(...e[4]):0;
+  j.sat=clamp(j.sat+e[2]);G.cash+=m;news(e[0],pre+e[1],"good",true,{fx:fx(e[2],0,m)});return}
+ const e=f&&f.q==="gebraucht"&&Math.random()<.35?BAD[Math.random()<.65?0:3]:pick(BAD),h=air&&e.air?e.air:e.n,k=air?3:1;
+ if(e.o){news(h,pre+e.x,"bad",true,{k2:j.k,o:e.o.map(o=>[o[0],o[1],0,o[3]*k])});return}
+ const m=e.m?rnd(...e.m)*k:0;j.sat=clamp(j.sat+e.s);G.cash+=m;news(h,pre+e.x,"bad",true,{fx:fx(e.s,0,m)})}
+const sg=v=>(v>0?"+":"")+String(Math.round(v*10)/10).replace(".",",");
+const fx=(s,r,m)=>["Zufriedenheit "+sg(s),r?"Ansehen "+sg(r):"",m?(m>0?"+":"")+eur(m):""].filter(Boolean).join(" · ");
+const fwOpen=s=>!!s&&owner(s)==="Feuerwehr"&&G.rep>=FW_REP&&((G.fwNeed||{})[s.w]||0)>G.t;
+const partnerNote=e=>e.own==="Bundeswehr"?"Partner, nicht verdrängbar":e.own==="Feuerwehr"&&!fwOpen(SL(e.k))?(G.rep<FW_REP?"Feuerwehr, verdrängbar ab Ansehen "+FW_REP:"Feuerwehr, nur bei Unterstützungsbedarf verdrängbar"):"";
+// Berlin braucht Unterstützung: Auf einer Wache wird eine Feuerwehr-Position für einige Tage übernehmbar
+function fwEvent(){if(G.rep<FW_REP)return false;
+ const c=S.filter(s=>owner(s)==="Feuerwehr"&&T[s.t].rep<=G.rep&&!G.offers.some(o=>o.k===s.k));if(!c.length)return false;
+ const sl=pick(c),dur=longDur();G.fwNeed[sl.w]=G.t+6*DAY;
+ G.offers.push({id:G.next++,k:sl.k,t:sl.t,out:"Feuerwehr",ren:0,pay:Math.round(T[sl.t].pay*1.05*rankBonus(lineup(sl.k).i)/10)*10,dur,got:G.t,bis:G.t+6*DAY});
+ news("Berlin braucht Unterstützung","Die Feuerwehr ist auf Wache "+sl.w+" "+WA(sl.w).name+" überlastet. Berlin bietet dir den "+sl.t+" dort an. Auf dieser Wache kannst du 6 Tage lang auch weitere Feuerwehr-Positionen anfragen.","good",true,{force:1});return true}
+// Booster: Kosten hängen an der Tagesvergütung, der Effekt schrumpft mit steigender Zufriedenheit, lange Abklingzeit
+const CARE={team:{n:"Teamabend",g:4,k:1,cd:10},gear:{n:"Neue Ausrüstung",g:9,k:2.5,cd:14}};
+const careCost=(j,w)=>Math.round(T[j.t].pay*CARE[w].k/100)*100;
+const careGain=(j,w)=>Math.max(1,Math.round(CARE[w].g*Math.max(.3,Math.min(1,(95-j.sat)/30))));
+function chance(s){let c=18+(G.rep-T[s.t].rep)*1.1;if(s.zus||!s.k)c+=6;else{c-=Math.max(0,orgRep(owner(s))-G.rep)*.6;if(owner(s)==="Feuerwehr")c=Math.min(c,45)}if(T[s.t].air)c-=8;return Math.round(Math.max(3,Math.min(65,c)))}
+function midnight(){huMidnight();const p=dailyParts();G.cash+=p.inc-p.out;G.hist.push(p.inc-p.out);if(G.hist.length>30)G.hist.shift();
+ for(const j of G.jobs){const q=qOf(j);j.sat=clamp(j.sat+(q.t-j.sat)*.03+(Math.random()-.5)*3);rep((.16+(j.sat-70)*.003+q.r)/Math.sqrt(G.jobs.length))}
+ for(const c in G.konk)G.konk[c]=Math.max(25,Math.min(95,G.konk[c]+(KONK[c]-G.konk[c])*.03+(Math.random()-.5)));
+ if(Math.random()<.2){const c=pick(HIOS),up=Math.random()<.4,d=rnd(4,10);G.konk[c]=Math.max(25,Math.min(95,G.konk[c]+(up?d:-d)));news(c+(up?" gewinnt Ansehen":" verliert Ansehen"),(up?"Gute Presse für ":"Probleme bei ")+c+". Ansehen jetzt "+fr1(G.konk[c])+".")}
+ for(const j of G.jobs){const x=G.extra[j.k];if(x&&x.rank>1&&j.sat>=80&&Math.random()<.02+G.rep*.0004){x.rank--;j.pay=Math.round(j.pay*1.03/10)*10;const l=lineup(j.k);news("Aufgerückt",where(j.k)+": Du fährst jetzt als "+l.i+". "+j.t+" von "+l.n+".","good",true,{fx:"Vergütung +3 %"})}}
+ const used=new Set([...G.jobs,...G.offers,...G.reqs].map(x=>x.k));for(const k in G.extra)if(!used.has(k))delete G.extra[k];
+ if(G.cash<-60000&&!G.broke){G.broke=true;news("Insolvenz","Dein Konto ist mehr als 60.000 € im Minus.","bad",true)}}
+// Nachts (22:00 bis 06:00) passiert nichts Zufälliges: keine Angebote, Ereignisse oder Pop-ups. Fällige Termine rücken auf den Morgen.
+const isNight=()=>{const h=Math.floor(G.t%DAY/60);return h<6||h>=22};
+function hourly(){let ch=false;
+ if(isNight()){const m=G.t-G.t%DAY,morning=(G.t%DAY>=22*60?m+DAY:m)+6*60;for(const k of["nextOffer","nextBig","nextEv","nextFw"])if(G[k]&&G[k]<morning)G[k]=morning+rnd(60,600);return false}
+ for(const j of [...G.jobs]){
+  if(G.t>=j.end&&j.vert){ch=true;const q=Math.max(-2,(j.sat-55)/20)+.5;rep(q+.5);
+   if(j.sat>=90&&Math.random()<.04){const d=longDur(),from=j.prev;Object.assign(j,{vert:0,dur:d,from:G.t,end:G.t+d*DAY,pay:Math.round(j.pay/.9/10)*10});if(!isPartner(from))G.konk[from]=Math.max(25,orgRep(from)-3);
+    news("Berlin gibt dir die Position!",where(j.k)+": Deine Vertretung war perfekt. "+from+" verliert den "+j.t+", du behältst ihn für "+durName(d)+".","good",true,{force:1,fx:"Ansehen "+sg(q)})}
+   else{endJob(j);news("Vertretung beendet",where(j.k)+": Zufriedenheit "+Math.round(j.sat)+" %. "+j.prev+" übernimmt wieder, dein Fahrzeug ist frei.",j.sat>=50?"good":"bad",true,{fx:"Ansehen "+sg(q)})}}
+  else if(G.t>=j.end){endJob(j);const r=Math.max(-2,(j.sat-50)/20)+Math.min(3,j.dur/365);rep(r);ch=true;
+   news("Vertrag ausgelaufen",where(j.k)+": Zufriedenheit am Ende "+Math.round(j.sat)+" %. Das Fahrzeug ist wieder frei."+(j.sat>=75?" Berlin bietet dir eine Verlängerung an.":""),j.sat>=50?"good":"bad",true,{fx:"Ansehen "+sg(r)});
+   if(j.sat>=75)mkOffer(j.t,j.k)}
+  else if(j.sat<20){endJob(j);rep(-5);ch=true;news("Berlin kündigt den Vertrag",where(j.k)+": Die Zufriedenheit ist unter 20 % gefallen.","bad",true,{fx:"Ansehen −5"})}}
+ for(const r of [...G.reqs])if(G.t>=r.due){G.reqs=G.reqs.filter(x=>x!==r);ch=true;const nm=r.t+" auf "+where(r.k);
+  if(Math.random()*100<r.c){const d=longDur();if(start(r.k,r.t,Math.round(T[r.t].pay*rankBonus(lineup(r.k).i)),d)){G.rej=0;news("Berlin sagt zu","Du bekommst "+nm+" für "+durName(d)+".","good",true)}else news("Zusage verfallen","Für "+nm+" war kein Fahrzeug frei.","bad",true)}
+  else{const sl0=SL(r.k);
+   // Abgelehnt: Mit etwas Glück nimmt Berlin das Fahrzeug trotzdem als zusätzliche Position
+   if(!r.z&&sl0&&hasRoom(sl0.w,r.t)&&free(r.t).length&&Math.random()<Math.min(.45,.2+G.rep*.003)){const x=addExtra(sl0.w,r.t),d=longDur();
+    if(start(x.k,r.t,Math.round(T[r.t].pay*rankBonus(lineup(x.k).i)),d)){G.rej=0;news("Berlin nimmt dich als Zusatz","Der Ersatz wurde abgelehnt, aber Berlin setzt dich als zusätzlichen "+r.t+" auf "+where(x.k)+" ein, Laufzeit "+durName(d)+".","good",true);continue}}
+   G.rej=(G.rej||0)+1;const loss=G.rej>=3?Math.min(.8,.2+.1*(G.rej-3)):0;if(loss)rep(-loss);
+   news("Berlin lehnt ab","Deine Anfrage für "+nm+" wurde abgelehnt."+(G.rej>=3?" Das war die "+G.rej+". Absage in Folge, das schadet deinem Ansehen.":""),"bad",true,loss?{fx:"Ansehen "+sg(-loss)}:{})}}
+ for(const o of [...G.offers])if(G.t>=o.bis){G.offers=G.offers.filter(x=>x!==o);ch=true;let c=null;if(o.out&&!o.ren&&!o.vert){c=pick(T[o.t].air?["DRF","ADAC"]:HIOS);G.taken[o.k]=c}news("Auftrag verfallen",(c?c+" übernimmt ":"")+o.t+" auf "+where(o.k)+".")}
+ if(G.city&&G.t>=G.nextOffer){G.nextOffer=G.t+rnd(30,100)*60;if(G.offers.length<3&&Math.random()<.6){mkOffer();ch=true}}
+ if(G.city&&G.t>=G.nextBig){if(G.nextBig){bigEvent();ch=true}G.nextBig=G.t+rnd(5,14)*DAY}
+ if(G.city&&G.t>=(G.nextFw||0)){G.nextFw=G.t+rnd(10,24)*DAY;if(fwEvent())ch=true}
+ if(G.city)overtake();
+ if(G.jobs.length&&G.t>=G.nextEv){G.nextEv=G.t+Math.max(2,Math.round(rnd(14,40)/Math.sqrt(G.jobs.length)))*60;doEvent();ch=true}
+ if(huTick())ch=true;
+ return ch}
+// Großereignisse: Titel, Text, Ansehensverlust
+const DISASTER=[
+["Schweres Unglück mit eigenem Fahrzeug","Bei einer Alarmfahrt kam es zu einem schweren Unfall mit mehreren Verletzten.",[9,15]],
+["Folgenschwerer Behandlungsfehler","Ein Patient erlitt schwere Schäden. Alle Medien berichten.",[10,16]],
+["Abrechnungsskandal","Es besteht der Verdacht auf falsch abgerechnete Einsätze.",[8,14]],
+["Großschadenslage misslungen","Bei einem Massenanfall von Verletzten brach die Koordination zusammen.",[7,12]]];
+const rivals=()=>[...HIOS,...(G.fleet.some(f=>T[f.t].air)?["DRF","ADAC"]:[])];
+const place_=()=>1+rivals().filter(c=>orgRep(c)>G.rep).length;
+function bigEvent(){
+ const roll=Math.random();
+ if(G.jobs.length&&roll<.35){const j=pick(G.jobs),loss=pick(DISASTER),d=Math.min(rnd(...loss[2]),Math.ceil(G.rep*.25)),cost=Math.round(T[j.t].cost*rnd(3,6)/100)*100,abf=Math.round(j.pay*rnd(5,12)/100)*100;
+  rep(-d);j.sat=clamp(j.sat-25);
+  news(loss[0],where(j.k)+": "+loss[1]+" Dein Ansehen sinkt sofort um "+d+". Berlin verlangt eine Entscheidung.","bad",true,{k2:j.k,o:[["Aufklärung bezahlen und Vertrag behalten",15,4,-cost],["Vertrag sofort beenden, Berlin zahlt Abfindung",0,-1,abf,1]]})}
+ else if(G.jobs.length&&roll<.45){const j=pick(G.jobs),d=rnd(5,9);rep(d);j.sat=clamp(j.sat+20);news("Großeinsatz hervorragend gemeistert",where(j.k)+": Bei einem schweren Unglück hat dein Team viele Leben gerettet.","good",true,{fx:fx(20,d,0),force:1})}
+ else if(G.jobs.length&&roll<.57){const j=pick(G.jobs),abf=Math.round(j.pay*rnd(15,40)/100)*100;news("Berlin will einen Vertrag beenden",where(j.k)+": Berlin plant um und bietet Geld, wenn du den "+j.t+"-Vertrag sofort auflöst.","bad",true,{k2:j.k,o:[["Annehmen und Geld kassieren",0,0,abf,1],["Ablehnen und weiterfahren",-3,-.5,0]]})}
+ else{const c=pick(rivals().filter(c=>S.some(s=>owner(s)===c))),d=rnd(12,22);if(!c)return;G.konk[c]=Math.max(15,orgRep(c)-d);
+  const sl=pick(S.filter(s=>owner(s)===c)),to=pick(HIOS.filter(h=>h!==c));let x="Das Ansehen von "+c+" fällt um "+d+" auf "+fr1(G.konk[c])+".";
+  if(T[sl.t].rep<=G.rep&&!G.offers.some(o=>o.k===sl.k)){const dur=longDur();G.offers.push({id:G.next++,k:sl.k,t:sl.t,out:c,ren:0,pay:Math.round(T[sl.t].pay*1.08*rankBonus(lineup(sl.k).i)/10)*10,dur,got:G.t,bis:G.t+72*60});x+=" Berlin beendet gegen Zahlung sofort den Vertrag auf "+where(sl.k)+" und bietet dir die Nachfolge an."}
+  else{G.taken[sl.k]=to;x+=" Berlin beendet gegen Zahlung sofort den Vertrag auf "+where(sl.k)+", "+to+" übernimmt."}
+  news("Großes Unglück bei "+c,x,"info",true,{force:1})}}
+function overtake(){for(const c of rivals()){const has=G.below.includes(c);
+ if(!has&&G.rep>orgRep(c)+1){G.below.push(c);news("Du hast "+c+" überholt","Dein Ansehen: "+fr1(G.rep)+", "+c+": "+fr1(orgRep(c))+". Du bist jetzt auf Platz "+place_()+".","good",true,{force:1})}
+ else if(has&&G.rep<orgRep(c)-1){G.below=G.below.filter(x=>x!==c);news(c+" hat dich überholt","Dein Ansehen: "+fr1(G.rep)+", "+c+": "+fr1(orgRep(c))+". Du bist jetzt auf Platz "+place_()+".","bad",true,{force:1})}}}
+// ===== Hauptuntersuchung (HU) =====
+// Jedes Fahrzeug muss einmal im Jahr zur HU (Termin 06:00 Uhr). Auf einer Position braucht der Vertrag dafür ein
+// Reservefahrzeug gleichen Typs: Es tauscht am Termin auf die Position, nach der HU wird zurückgetauscht.
+const jobOf=f=>G.jobs.find(j=>j.f===f.id);
+const huLeft=f=>Math.ceil((f.hu-G.t)/DAY);
+const spare=(f,r)=>r.id!==f.id&&r.t===f.t&&!r.hs&&!jobOf(r);
+const resOk=f=>{const r=G.fleet.find(x=>x.id===f.res);return !!r&&spare(f,r)};
+const huTodo=()=>G.fleet.filter(f=>!f.hs&&jobOf(f)&&f.hu-G.t<=30*DAY&&!resOk(f));
+function reserveFor(f){const p=G.fleet.find(r=>r.id===f.res);if(p&&spare(f,p))return{r:p,plan:1};
+ const a=G.fleet.filter(r=>spare(f,r)).sort((x,y)=>y.hu-x.hu);return a.length?{r:a[0],plan:0}:null}
+function startHU(f,sub,j,plan){const air=T[f.t].air,own=!air&&G.werk&&hsOwn()<WK.slots,cost=own?huCostOwn(f):huCostExt(f),days=air?3:own?WK.ownDays:WK.extDays;
+ G.cash-=cost;f.hs={end:G.t+days*DAY,own:own?1:0,sub:sub?sub.id:0,k:j?j.k:""};f.res=0;if(sub&&j)j.f=sub.id;
+ news("HU: "+fname(f),fname(f)+" ist zur Hauptuntersuchung in der "+(own?"eigenen":"externen")+" Werkstatt ("+eur(cost)+"), zurück am "+fD(G.t+days*DAY)+"."+(sub?" "+fname(sub)+" fährt als "+(plan?"geplante":"automatisch gewählte")+" Reserve auf "+where(j.k)+".":""))}
+// Keine Reserve frei: Die Position bleibt während der HU unbesetzt. Berlin sucht eine Vertretung (Chance steigt mit dem Ansehen).
+function gapRoll(f,j){j.gap=1;const air=T[j.t].air,org=pick(air?["DRF","ADAC"]:HIOS.filter(h=>h!==j.prev)),ok=Math.random()<Math.min(.85,.45+G.rep*.004),pre=where(j.k)+": "+fname(f)+" ist in der HU und es war keine Reserve frei. ";
+ if(ok){j.by=org;j.sat=clamp(j.sat-6);news("Berlin findet eine Vertretung",pre+org+" fährt die Position, bis du zurück bist. Kein Geld und keine Kosten für dich.","bad",true,{fx:fx(-6,0,0)})}
+ else{j.by="";j.sat=clamp(j.sat-26);rep(-1.5);news("Position unbesetzt",pre+"Berlin findet keinen Ersatz. Die Zufriedenheit sinkt stark.","bad",true,{fx:fx(-26,-1.5,0)})}}
+function huTick(){let ch=false;
+ for(const f of G.fleet){
+  if(f.hs){if(G.t>=f.hs.end){const gj=G.jobs.find(x=>x.k===f.hs.k&&x.f===f.id&&x.gap);
+    if(gj){gj.gap=0;if(gj.by&&Math.random()<.07){endJob(gj);if(!G.extra[gj.k])G.taken[gj.k]=gj.by;rep(-2);news("Berlin bleibt bei "+gj.by,where(gj.k)+": Die Vertretung hat so gut gearbeitet, dass Berlin dir die Position nicht zurückgibt.","bad",true,{fx:"Ansehen −2"})}
+     else if(gj.by)news("Position zurück",where(gj.k)+": "+fname(f)+" ist nach der HU zurück, "+gj.by+" rückt ab.","good")}
+    const sub=G.fleet.find(x=>x.id===f.hs.sub),j=f.hs.sub?G.jobs.find(j=>j.k===f.hs.k&&j.f===f.hs.sub):null;
+    if(j)j.f=f.id;f.hs=null;f.hu=huDate(365);f.last=G.t;f.late=0;f.warned=0;ch=true;
+    news("HU bestanden",fname(f)+" hat die Hauptuntersuchung bestanden. Nächste HU am "+fD(f.hu)+"."+(j?" "+fname(f)+" fährt wieder auf "+where(j.k)+", "+fname(sub)+" steht wieder am Stützpunkt.":""),"good")}
+   continue}
+  if(f.hu==null)continue;
+  if(G.t>=f.hu){const j=jobOf(f);
+   if(!j){startHU(f,0,null);ch=true;continue}
+   const r=reserveFor(f);
+   if(r){startHU(f,r.r,j,r.plan);ch=true}
+   else{startHU(f,0,j,0);gapRoll(f,j);ch=true}}
+  else if(huLeft(f)<=WK.warn&&!f.warned&&jobOf(f)){f.warned=1;ch=true;if(!resOk(f))news("HU in "+huLeft(f)+" Tagen: "+fname(f),fname(f)+" ("+where(jobOf(f).k)+") muss am "+fD(f.hu)+" zur HU. Wähle unter „Werkstatt“ ein Reservefahrzeug.","bad")}}
+ return ch}
+function huMidnight(){let n=0,sum=0;
+ for(const f of G.fleet){if(f.hs||f.hu==null||G.t<f.hu)continue;const j=jobOf(f);if(!j)continue;const pen=Math.round(j.pay*WK.pen/10)*10;G.cash-=pen;sum+=pen;n++;j.sat=clamp(j.sat-4);rep(-.2)}
+ if(n)news("Vertragsstrafe wegen HU",n+" Fahrzeug"+(n>1?"e":"")+" ohne Reserve überfällig: "+eur(sum)+" heute, Zufriedenheit sinkt.","bad")}
+function advance(min){let ch=false;const goal=G.t+min;
+ while(G.t<goal&&!G.broke){const nh=(Math.floor(G.t/60)+1)*60;if(nh>goal){G.t=goal;break}G.t=nh;if(G.t%DAY===0){midnight();ch=true}if(hourly())ch=true}
+ return ch}
+
+const A={
+ found(){const n=val("fn").trim(),k=val("fk").trim();if(!n){flash="Gib deiner Hilfsorganisation einen Namen.";return}G=fresh(n.slice(0,50),(k||n.slice(0,3)).toUpperCase().slice(0,6),+val("fs")||0);tab="zentrale"},
+ city(){G.city=true;G.rep=12;G.cash-=FEE;G.nextOffer=G.t+rnd(2,6)*60;G.nextBig=G.t+rnd(3,7)*DAY;G.nextFw=G.t+rnd(10,24)*DAY;news("Stadtvertrag unterschrieben","Du darfst jetzt in Berlin Rettungsdienst fahren.","good");mkOffer("RTW");flash="Vertrag unterschrieben. Kauf jetzt unter „Fuhrpark“ deinen ersten RTW, der erste Auftrag liegt schon vor."},
+ setres(a){const[i,r]=a.split("|"),f=G.fleet.find(x=>x.id===+i);if(!f||f.hs)return;f.res=+r;flash=+r?"Reserve gespeichert: "+fname(G.fleet.find(x=>x.id===+r))+" tauscht am "+fD(f.hu)+" für "+fname(f)+".":"Reserve wird am Termin automatisch gewählt."},
+ werk(){if(G.werk||G.cash<WK.build)return;G.cash-=WK.build;G.werk=1;news("Werkstatt eröffnet","Eigene Werkstatt mit "+WK.slots+" Plätzen. Betrieb "+eur(WK.day)+" pro Tag.","good");flash="Werkstatt gebaut. Die nächsten HUs laufen hier."},
+ popmode(v){G.popMode=v},
+ ok(i){const p=G.pop.shift();if(!p)return;if(p.o){const o=p.o[+i],j=G.jobs.find(j=>j.k===p.k2);if(j)j.sat=clamp(j.sat+o[1]);rep(o[2]);G.cash+=o[3];if(o[4]&&j){endJob(j);if(!G.extra[j.k]&&j.prev)G.taken[j.k]=j.prev}news("Entschieden: "+p.h,o[0]+". "+fx(o[1],o[2],o[3]),o[1]>0?"good":"bad")}},
+ accept(id){const o=G.offers.find(o=>o.id===+id);if(o&&start(o.k,o.t,o.pay,o.dur))flash="Auftrag angenommen. Ein "+o.t+" ist jetzt besetzt."},
+ decline(id){const o=G.offers.find(o=>o.id===+id);if(!o)return;G.offers=G.offers.filter(x=>x!==o);news("Auftrag abgelehnt",o.t+" auf "+where(o.k)+".")},
+ care(a){const[k,w]=a.split("|"),j=G.jobs.find(j=>j.k===k);if(!j||!CARE[w])return;const c=careCost(j,w);if(G.cash<c||G.t<(j.cool||0))return;const g=careGain(j,w);G.cash-=c;j.sat=clamp(j.sat+g);j.cool=G.t+CARE[w].cd*DAY;news(CARE[w].n,where(k)+": Zufriedenheit +"+g+" für "+eur(c)+".","good")},
+ quit(k){const j=G.jobs.find(j=>j.k===k);if(!j)return;if(quitArm!==k){quitArm=k;return}quitArm="";endJob(j);rep(-5);G.cash-=j.pay*3;news("Vertrag gekündigt",where(k)+": Strafe "+eur(j.pay*3)+".","bad")},
+ buy(a){const[t,how]=a.split(":");if(!G.city||G.rep<T[t].rep)return;if(usedSp()>=G.cap){flash="Kein freier Stellplatz am Stützpunkt. Setze Fahrzeuge ein, verkaufe eins oder baue den Stützpunkt aus.";return}const c=how==="neu"?T[t].buy:how==="gebraucht"?T[t].used:T[t].lease*30;if(G.cash<c)return;G.cash-=c;const nr=Math.max(0,...G.fleet.filter(f=>f.t===t).map(f=>f.nr))+1;const f={id:G.next++,t,nr,how:how==="leasen"?"geleast":"gekauft",q:how,hu:huDate(how==="neu"?365:how==="leasen"?rnd(200,365):rnd(30,300)),res:0};G.fleet.push(f);news("Neues Fahrzeug",fname(f)+" steht am Stützpunkt ("+eur(c)+").","good");flash=fname(f)+" ist einsatzbereit."},
+ sell(id){const f=G.fleet.find(f=>f.id===+id);if(!f||f.hs||G.jobs.some(j=>j.f===f.id))return;if(sellArm!==id){sellArm=id;return}sellArm="";G.fleet=G.fleet.filter(x=>x!==f);if(f.how==="gekauft")G.cash+=Math.min(T[f.t].used*(f.q==="neu"?1.8:.8),T[f.t].buy*.7);news("Fahrzeug abgegeben",fname(f)+(f.how==="gekauft"?" wurde verkauft.":" ging an den Vermieter zurück."))},
+ ask(a){const[kind,x,t]=a.split("|");const type=kind==="z"?t:SL(x).t;if(!free(type).length||G.cash<750||(kind==="z"&&!hasRoom(+x,type)))return;if(kind==="z"?G.reqs.some(r=>G.extra[r.k]&&G.extra[r.k].w===+x&&r.t===type):G.reqs.some(r=>r.k===x))return;const sl=kind==="z"?addExtra(+x,type):SL(x);G.cash-=750;G.reqs.push({k:sl.k,t:type,c:chance(sl),due:G.t+3*DAY,z:kind==="z"?1:0});news("Anfrage an Berlin",type+" auf "+where(sl.k)+".");flash="Anfrage gestellt. Antwort am "+fDT(G.t+3*DAY)+"."},
+ expand(){const c=expCost();if(G.cap>=B().max||G.cash<c)return;G.cash-=c;G.cap++;G.ext=(G.ext||0)+1;news("Stützpunkt erweitert","Neuer Stellplatz für "+eur(c)+". Jetzt "+G.cap+" Plätze.","good");flash="Stellplatz gebaut. Jetzt "+G.cap+" Stellplätze."},
+ redeem(){const c=val("pc").trim();if(!c){flash="Gib einen Code ein.";return}if(redeeming)return;redeeming=true;flash="Prüfe Code …";
+  rpc("hio_leitstelle_redeem",{p_code:c}).then(r=>{redeeming=false;if(!r||!r.ok){const m={unbekannt:"Diesen Code gibt es nicht.",inaktiv:"Dieser Code ist nicht mehr aktiv.",abgelaufen:"Dieser Code ist abgelaufen.",aufgebraucht:"Dieser Code wurde schon zu oft eingelöst.",schon_eingeloest:"Du hast diesen Code schon eingelöst.",login:"Bitte melde dich neu an."};flash=m[r&&r.error]||"Der Code konnte nicht eingelöst werden.";render();return}
+   const t=applyReward(r.reward);news("Promocode eingelöst",(r.note?r.note+" ":"")+"Du bekommst: "+t+".","good",true,{force:1});flash="Code eingelöst: "+t+".";save();render()}).catch(()=>{redeeming=false;flash="Der Code konnte nicht geprüft werden. Prüfe deine Verbindung.";render()})},
+ pcsave(){const code=val("pc_code").trim().toUpperCase(),r=readReward();if(!/^[A-Z0-9_-]{3,40}$/.test(code)){flash="Der Code braucht 3 bis 40 Zeichen: A bis Z, 0 bis 9, - und _.";return}if(!r.length){flash="Wähle mindestens eine Belohnung.";return}
+  const mx=val("pc_max").trim(),ex=val("pc_exp");flash="Speichere …";
+  promoSave(code,r,val("pc_note").trim(),mx?Math.max(1,Math.round(+mx)):null,ex?new Date(ex+"T23:59:59").toISOString():null,true).then(()=>{flash="Code "+code+" gespeichert.";return adminLoad()}).catch(()=>{flash="Speichern fehlgeschlagen. Ist dein Konto als Admin eingetragen?";render()})},
+ pcself(){if(!ADMIN)return;const r=readReward();if(!r.length){flash="Wähle mindestens eine Belohnung.";return}const t=applyReward(r);news("Admin-Geschenk","Du hast dir selbst geschenkt: "+t+".","good",true,{force:1});flash="Geschenkt: "+t+".";save()},
+ pctoggle(c){const x=(PROMOS||[]).find(p=>p.code===c);if(!x)return;promoSave(c,x.reward,x.note,x.max_uses,x.expires_at,!x.active).then(adminLoad).catch(()=>{flash="Ändern fehlgeschlagen.";render()})},
+ pcdel(c){if(delArm!==c){delArm=c;return}delArm="";rpc("hio_leitstelle_admin_delete",{p_code:c}).then(adminLoad).catch(()=>{flash="Löschen fehlgeschlagen.";render()})},
+ oauth(p){if(!/^https?:$/.test(location.protocol)){flash=NOHOST;return}location.href=SB.url+"/auth/v1/authorize?provider="+encodeURIComponent(p)+"&redirect_to="+encodeURIComponent(location.origin+location.pathname)},
+ mail(){const e=val("em").trim();if(!/^\S+@\S+\.\S+$/.test(e)){flash="Gib eine gültige E-Mail-Adresse ein.";return}if(!/^https?:$/.test(location.protocol)){flash=NOHOST;return}
+  flash="Link wird gesendet …";fetch(SB.url+"/auth/v1/otp?redirect_to="+encodeURIComponent(location.origin+location.pathname),{method:"POST",headers:{apikey:SB.key,"Content-Type":"application/json"},body:JSON.stringify({email:e,create_user:true})})
+   .then(r=>{if(r.ok){mailSent=e;flash=""}else flash=r.status===429?"Bitte warte eine Minute, bevor du einen neuen Link anforderst.":"Der Link konnte nicht gesendet werden. Prüfe die Adresse und versuche es erneut.";render()}).catch(()=>{flash="Keine Verbindung. Versuche es später erneut.";render()})},
+ mailback(){mailSent="";flash=""},
+ pwlogin(){pwAuth(false)},
+ pwsignup(){pwAuth(true)},
+ ptab(v){ptab=v;flash="";pEdit="";pArm="";if(v==="codes")adminLoad();else playersLoad()},
+ pedit(id){pEdit=pEdit===id?"":id;pArm="";flash=""},
+ psave(id){playerSave(id)},
+ pdel(id){if(pArm!==id){pArm=id;return}pArm="";rpc("hio_portal_delete",{p_user:id}).then(()=>{flash="Spielstand gelöscht.";return playersLoad()}).catch(()=>{flash="Löschen fehlgeschlagen.";render()})},
+ logout(){flash="Melde ab …";signOut()},
+ rename(){const n=val("rn").trim(),k=val("rk").trim();if(!n)return;news("Neuer Name","Aus "+G.name+" wird "+n+".");G.name=n.slice(0,50);G.kurz=(k||n.slice(0,3)).toUpperCase().slice(0,6);flash="Name geändert."},
+ reset(){if(!resetArm){resetArm=1;return}resetArm=0;G=null;tab="zentrale"},
+ tab(t){tab=t;flash="";navFix=1;if(t==="admin"&&ADMIN)adminLoad()}};
+let quitArm="",sellArm="",navFix=0,mailSent="";
+const val=id=>(document.getElementById(id)||{}).value||"";
+const btn=(act,arg,label,o={})=>`<button data-a="${act}" data-v="${esc(arg)}" class="${o.p?"p":""}" ${o.off?"disabled":""}>${label}</button>`;
+const orgTag=o=>`<span class="tag ${o==="ICH"?"me":""}">${esc(o==="ICH"?G.kurz:o)}</span>`;
+const place=s=>`<b>Wache ${s.w} · ${esc(WA(s.w).name)}</b><span class="mut small">${esc(WA(s.w).bez)}${s.sim?" · fiktive Position":""}</span>`;
+const meter=v=>`<div class="meter ${v<40?"low":v<65?"mid":""}"><i style="width:${v}%"></i></div>`;
+const newsRow=n=>`<div class="news"><span class="dot ${n.k}"></span><div style="min-width:0"><div class="small mut">${fDT(n.t)}</div><b>${esc(n.h)}</b><div class="small">${esc(n.x)}</div></div></div>`;
+function offerInfo(o){const l=lineup(o.k);return`<div class="small">${o.ren?"Du machst auf deiner Position weiter.":o.vert?`<b>Vertretung für ${esc(o.out)}</b>: Du übernimmst ihren ${o.t} auf Zeit, für weniger Geld. Endest du mit mindestens 90 % Zufriedenheit, gibt Berlin ihn dir in extrem seltenen Fällen (4 %) ganz.`:o.out?`${o.out==="Feuerwehr"?"<b>Berlin braucht Unterstützung</b>: Die Feuerwehr gibt die Position ab (Ansehen":"<b>"+esc(o.out)+" fliegt raus</b> (Ansehen"}  ${fr1(orgRep(o.out))}, deins ${fr1(G.rep)})`:"Zusätzliche Position, niemand fliegt raus."}</div><div>Du fährst als <b>${l.i}. ${o.t}</b> von ${l.n}</div><ol class="line">${l.a.map(e=>`<li class="${e.nw?"nw":""}">${orgTag(e.own)}</li>`).join("")}</ol>`}
+function vZentrale(){
+ if(!G.city)return`<h2>Schritt 1: Vertrag mit Berlin</h2><div class="card"><p style="margin:0">Ohne Vertrag mit dem Land Berlin darfst du keinen Rettungsdienst fahren. Mit der Unterschrift startet dein Ansehen bei 12 und die ersten Aufträge kommen.</p><div class="mut small">Verwaltungs- und Prüfgebühr: ${eur(2500)}</div><div class="row">${btn("city","","Vertrag unterschreiben",{p:1})}</div></div>`;
+ let h=huBanner()+`<h2>Offene Aufträge</h2>`;
+ if(!G.offers.length)h+=`<p class="mut">Gerade liegt nichts vor. Neue Aufträge kommen im Laufe der Zeit herein.</p>`;
+ h+=`<div class="grid">`+G.offers.slice().sort((a,b)=>a.bis-b.bis).map(o=>{const f=free(o.t).length,c=T[o.t].cost,g=o.pay-c;
+  return`<div class="card"><div class="row between"><span class="row"><span class="tag me">${o.t}</span><span class="tag">${o.ren?"Verlängerung":o.vert?"Vertretung":o.out?"Ersatz":"Zusatz"}</span></span><b>${durName(o.dur)}</b></div>${place(SL(o.k))}${offerInfo(o)}<div>Du bekommst <b>${eur(o.pay)} pro Tag</b></div><div class="small">Kosten besetzt ${eur(c)} · <span class="${g>0?"ok":"bad"}">Überschuss ${eur(g)}/Tag, gesamt ${eur(g*o.dur)}</span></div><div class="small mut">Bei Annahme heute läuft er bis ${fD(G.t+o.dur*DAY)}<br>Eingang ${fDT(o.got)}<br>Angebot gilt noch ${left(o.bis)}</div><div class="small ${f?"ok":"bad"}">${f?"Freie "+o.t+": "+f:"Kein freier "+o.t+" im Fuhrpark"}</div><div class="row end">${btn("accept",o.id,"Annehmen",{p:1,off:!f})}${btn("decline",o.id,"Ablehnen")}</div></div>`}).join("")+`</div>`;
+ if(G.reqs.length)h+=`<h2>Laufende Anfragen an Berlin</h2>`+G.reqs.map(r=>`<p>${r.t} · ${esc(where(r.k))} · Chance ${r.c} % · Antwort am ${fDT(r.due)}</p>`).join("");
+ return h+`<h2>Letzte Neuigkeiten</h2>`+G.news.slice(0,5).map(newsRow).join("")}
+function vNews(){return`<h2>Neuigkeiten</h2>`+G.news.map(newsRow).join("")}
+function vBesetzt(){return`<h2>Besetzt (${G.jobs.length})</h2>`+(G.jobs.length?`<p class="small">Ø Zufriedenheit <b>${Math.round(G.jobs.reduce((a,j)=>a+j.sat,0)/G.jobs.length)} %</b>. Daraus ergibt sich dein Ansehen: <b class="${repDay()<0?"bad":"ok"}">${repDay()>=0?"+":""}${repDay().toFixed(2).replace(".",",")} pro Tag</b>. Ereignisse und Fahrzeugzustand verschieben es.</p>`+`<div class="grid">`+G.jobs.map(j=>{const f=G.fleet.find(f=>f.id===j.f),cd=G.t<(j.cool||0),pr=clamp((G.t-j.from)/(j.end-j.from)*100);
+ const l=lineup(j.k);return`<div class="card ${j.gap?"s-hu":"s-job"}"><div class="row between"><span class="row"><span class="tag plate">${esc(fname(f))}</span>${f&&f.q==="gebraucht"?'<span class="tag" style="color:var(--bad)">gebraucht</span>':""}${f&&f.how==="geleast"?'<span class="tag">gemietet</span>':""}${j.gap?'<span class="tag" style="color:var(--bad)">unbesetzt</span>':""}</span><span class="small mut">noch ${left(j.end)}</span></div>${place(SL(j.k))}<div class="small">Fährt als <b>${l.i}. ${j.t}</b> von ${l.n} · ${j.vert?"Vertretung für "+esc(j.prev):j.prev?"Ersatz für "+esc(j.prev):"Zusatz"}</div><div class="small">Zufriedenheit <b>${Math.round(j.sat)} %</b>${j.sat>=85?' <span class="ok">· 4 % Bonus</span>':j.sat<40?' <span class="bad">· 5 % Abzug</span>':""}</div>${meter(j.sat)}<div>${eur(payNow(j))} pro Tag · Kosten ${eur(T[j.t].cost)}</div><div class="small mut">${durName(j.dur)}: ${fD(j.from)} bis ${fD(j.end)} (${Math.floor(pr)} % vorbei)</div>${j.gap?`<div class="small bad">Unbesetzt bis HU-Ende: keine Vergütung, keine Kosten. ${j.by?esc(j.by)+" fährt die Position.":"Berlin hat keinen Ersatz."}</div>`:""}${f?huBlock(f):""}<div class="row">${["team","gear"].map(w=>btn("care",j.k+"|"+w,CARE[w].n+" "+eur(careCost(j,w))+" (+"+careGain(j,w)+")",{off:cd||G.cash<careCost(j,w)})).join("")}</div>${cd?`<div class="small mut">Wieder möglich am ${fD(j.cool)}</div>`:""}<div class="row end">${btn("quit",j.k,quitArm===j.k?"Wirklich kündigen?":"Kündigen ("+eur(j.pay*3)+", Ansehen −5)")}</div></div>`}).join("")+`</div>`:`<p class="mut">Noch kein Fahrzeug im Dienst. Nimm in der Zentrale einen Auftrag an.</p>`)}
+function vBase(){const fr=usedSp(),over=Math.max(0,fr-G.cap),c=expCost(),full=G.cap>=B().max;
+ const sq=Array.from({length:Math.max(G.cap,fr)},(_,i)=>`<span style="width:22px;height:22px;border:1px solid var(--line);border-radius:3px;background:${i>=G.cap?"var(--bad)":i<fr?"var(--red)":"transparent"}"></span>`).join("");
+ return`<h2>Stützpunkt</h2><div class="card"><b>${esc(B().s)}, ${esc(B().p)}</b><span class="mut small">${esc(B().b)} · Platz für ${G.cap} von maximal ${B().max} Fahrzeugen</span><div class="row" style="gap:4px">${sq}</div><div class="small">Belegt <b>${Math.min(fr,G.cap)} / ${G.cap}</b>. Nur freie Fahrzeuge brauchen einen Stellplatz, Fahrzeuge im Dienst stehen auf ihrer Wache.</div>${over?`<div class="small bad">${over} Fahrzeug${over>1?"e parken":" parkt"} extern: ${eur(over*FREMD)} pro Tag</div>`:""}<div class="row end">${full?'<span class="small mut">Maximal ausgebaut</span>':btn("expand","","Stellplatz ausbauen "+eur(c),{off:G.cash<c})}</div></div>`}
+function huBanner(){const t=huTodo();if(!t.length)return"";return`<div class="msg"><b>HU-Termine planen:</b> ${t.length} Fahrzeug${t.length>1?"e":""} auf Position ${t.length>1?"brauchen":"braucht"} in den nächsten 30 Tagen eine HU und noch ein festes Reservefahrzeug (${t.slice(0,3).map(f=>esc(fname(f))+" am "+fD(f.hu)).join(", ")}${t.length>3?" …":""}). Ohne Auswahl nimmt das Spiel am Termin automatisch ein freies Fahrzeug. Ist keins da, bleibt die Position während der HU unbesetzt.<div class="row" style="margin-top:8px">${btn("tab","werkstatt","Zur Werkstatt",{p:1})}</div></div>`}
+function huBlock(f){const j=jobOf(f),days=huLeft(f),late=!f.hs&&days<=0,orig=G.fleet.find(o=>o.hs&&o.hs.sub===f.id),key="f"+f.id,air=T[f.t].air;
+ const sum=(orig?"Reserve für "+fname(orig)+" · ":"")+(f.hs?"In der HU bis "+fDT(f.hs.end):"HU fällig "+fD(f.hu)+(late?" · überfällig":" · in "+days+(days===1?" Tag":" Tagen)").replace(" Tagen)"," Tagen")));
+ let b=`<div class="small">Letzte HU: ${f.last?fD(f.last):"noch keine"}<br>Kosten extern ${eur(huCostExt(f))}${air?" (Hubschrauber nur extern)":G.werk?", eigene Werkstatt "+eur(huCostOwn(f)):""}</div>`;
+ if(orig)b+=`<div class="small"><b>${esc(fname(orig))}</b> ist in der HU bis ${fDT(orig.hs.end)}. Danach tauscht ihr zurück.</div>`;
+ if(f.hs){const s=G.fleet.find(x=>x.id===f.hs.sub);b+=`<div class="small">${f.hs.own?"Eigene Werkstatt":"Externe Werkstatt"}${s?". Ersatz auf der Position: <b>"+esc(fname(s))+"</b>":""}.</div>`}
+ else if(!j)b+=`<div class="small mut">Das Fahrzeug ist frei und fährt am Termin ohne Ersatz zur HU.</div>`;
+ else{const c=G.fleet.filter(r=>spare(f,r)),taken=r=>G.fleet.some(o=>o.id!==f.id&&o.res===r.id&&Math.abs(o.hu-f.hu)<3*DAY);
+  b+=`<label class="small" for="rs${f.id}">Reservefahrzeug für den Termin (frei am Stützpunkt)</label><select id="rs${f.id}" data-res="${f.id}"><option value="0">Automatisch: am Termin ein freies ${f.t}</option>${c.map(r=>`<option value="${r.id}" ${f.res===r.id?"selected":""} ${taken(r)?"disabled":""}>${esc(fname(r))} · HU ${fD(r.hu)}${taken(r)?" · schon verplant":""}</option>`).join("")}</select>`;
+  b+=c.length?`<div class="small mut">Am ${fD(f.hu)} um 06:00 Uhr tauscht die Reserve auf die Position. Nach der HU wird zurückgetauscht.</div>`:`<div class="small bad">Kein freies ${f.t} am Stützpunkt. Kauf oder miete ein weiteres, sonst bleibt die Position während der HU unbesetzt.</div>`}
+ return`<details data-w="${key}" ${open[key]?"open":""}><summary class="small ${late?"bad":""}">${sum}</summary>${b}</details>`}
+function vWerkstatt(){const g=G.fleet.filter(f=>!T[f.t].air),ext=g.reduce((a,f)=>a+huCostExt(f),0),own=g.reduce((a,f)=>a+huCostOwn(f),0),yr=WK.day*365,
+ per=g.length?(ext-own)/g.length:HUK.RTW*(1-WK.own),be=Math.ceil(yr/per),ownTot=yr+own;
+ const cal=G.fleet.slice().sort((a,b)=>(a.hs?a.hs.end:a.hu)-(b.hs?b.hs.end:b.hu));
+ return`<h2>Werkstatt und HU</h2><p class="small mut">Jedes Fahrzeug muss einmal im Jahr zur Hauptuntersuchung (HU). Fährt es auf einer Position, brauchst du ein Reservefahrzeug gleichen Typs: Am Termin tauscht die Reserve auf die Position, nach der HU geht es zurück. Fehlt die Reserve, bleibt die Position während der HU unbesetzt (keine Vergütung): Berlin sucht eine Vertretung, dann sinkt die Zufriedenheit nur leicht, und selten bleibt Berlin sogar beim neuen Anbieter. Findet Berlin keinen, sinkt die Zufriedenheit stark. Extern dauert eine HU ${WK.extDays} Tage und ist teuer. Eine eigene Werkstatt kostet Bau und täglichen Betrieb, lohnt sich aber ab einer großen Flotte.</p>
+ <div class="card"><div class="row between"><h3>Eigene Werkstatt</h3><span class="tag ${G.werk?"me":""}">${G.werk?"in Betrieb":"nicht gebaut"}</span></div>
+ ${G.werk?`<div class="small">Betrieb <b>${eur(WK.day)}</b> pro Tag · belegt ${hsOwn()} / ${WK.slots} Plätze · HU dauert ${WK.ownDays} Tag und kostet ${Math.round(WK.own*100)} % vom Externpreis. Hubschrauber gehen immer extern.</div>`:`<div class="small">Bau <b>${eur(WK.build)}</b>, danach <b>${eur(WK.day)}</b> Betrieb pro Tag. Eine HU dauert ${WK.ownDays} Tag statt ${WK.extDays} und kostet ${Math.round(WK.own*100)} % vom Externpreis. ${WK.slots} Fahrzeuge gleichzeitig. Hubschrauber gehen immer extern.</div>`}
+ <div class="small">Deine ${g.length} Bodenfahrzeuge pro Jahr: extern <b>${eur(ext)}</b> · eigene Werkstatt <b>${eur(ownTot)}</b> (Betrieb ${eur(yr)} + Material ${eur(own)}).<br><span class="${ownTot<ext?"ok":"mut"}">${ownTot<ext?"Lohnt sich: du sparst "+eur(ext-ownTot)+" pro Jahr, ohne Baukosten.":"Lohnt sich noch nicht. Die Betriebskosten sind erst ab etwa "+be+" Fahrzeugen kleiner als die Externkosten."}</span></div>
+ ${G.werk?"":`<div class="row end">${btn("werk","","Werkstatt bauen "+eur(WK.build),{p:1,off:G.cash<WK.build})}</div>`}</div>
+ <h2>HU-Kalender</h2>${cal.length?`<div class="grid">`+cal.map(f=>`<div class="card ${f.hs?"s-hu":jobOf(f)?"s-job":"s-free"}"><div class="row between"><span class="tag plate">${esc(fname(f))}</span><span class="small ${f.hs?"bad":jobOf(f)?"":"ok"}">${f.hs?"in der HU":jobOf(f)?"im Dienst":"frei"}</span></div>${huBlock(f)}</div>`).join("")+`</div>`:`<p class="mut">Noch keine Fahrzeuge. Kauf unter „Fuhrpark“ deinen ersten RTW.</p>`}
+ <h2>Preise pro HU</h2><div class="tbl"><table><tr><th>Typ</th><th>Extern</th><th>Eigene Werkstatt</th></tr>${Object.keys(T).map(k=>`<tr><td>${k}</td><td>${eur(HUK[k])}${T[k].air?" · 3 Tage":""}</td><td>${T[k].air?"nicht möglich":eur(Math.round(HUK[k]*WK.own/10)*10)}</td></tr>`).join("")}</table></div>`}
+function vFuhrpark(){const st=f=>{const j=jobOf(f);return f.hs?`<span class="small bad">in der HU bis ${fD(f.hs.end)}</span>`:j?`<span class="small">im Dienst · Wache ${SL(j.k).w}</span>`:`<span class="small ok">frei</span>`};
+ let h=vBase()+`<h2>Alle Fahrzeuge (${G.fleet.length})</h2>`;
+ h+=G.fleet.length?`<div class="grid">`+G.fleet.slice().sort((a,b)=>(a.t>b.t?1:a.t<b.t?-1:0)||a.nr-b.nr).map(f=>{const j=jobOf(f),fr=!j&&!f.hs;return`<div class="card ${f.hs?"s-hu":j?"s-job":"s-free"}"><div class="row between"><span class="tag plate">${esc(fname(f))}</span>${st(f)}</div><div>${T[f.t].n}</div><div class="small mut">${f.how==="geleast"?"gemietet":f.how}${f.q==="gebraucht"?" · gebraucht":""}${fr?" · Standkosten "+eur(T[f.t].idle)+"/Tag":""}${f.how==="geleast"?" · Miete "+eur(T[f.t].lease)+"/Tag":""}</div>${huBlock(f)}${fr?`<div class="row end">${btn("sell",f.id,sellArm===String(f.id)?"Wirklich?":f.how==="geleast"?"Zurückgeben":"Verkaufen")}</div>`:""}</div>`}).join("")+`</div>`:`<p class="mut">Du hast noch kein Fahrzeug. Kauf unten deinen ersten RTW.</p>`;
+ return h+`<h2>Beschaffen</h2><p class="mut small">Miete: erste Rate für 30 Tage sofort, danach täglich. Gemietete Fahrzeuge kannst du jederzeit zurückgeben, solange sie frei sind. Auf Dauer ist Mieten aber deutlich teurer als Kaufen. Gebrauchte Fahrzeuge sind billiger, aber pannenanfälliger: Die Zufriedenheit pendelt sich bei etwa 60 statt 70 % ein und dein Ansehen wächst langsamer.</p>${usedSp()>=G.cap?`<p class="bad small">Alle Stellplätze sind belegt. Setze ein Fahrzeug ein, verkaufe eins oder baue den Stützpunkt aus.</p>`:""}<div class="grid">`+Object.entries(T).map(([k,t])=>{const lock=!G.city||G.rep<t.rep,full=usedSp()>=G.cap;return`<div class="card"><div class="row between"><span class="tag">${k}</span><span class="small ${lock?"bad":"ok"}">${lock?"ab Ansehen "+t.rep:"freigeschaltet"}</span></div><h3>${t.n}</h3><div class="small mut">Besetzt: Kosten ${eur(t.cost)}, Vergütung ca. ${eur(t.pay)} pro Tag</div><div class="small mut">Miete über 3 Jahre ${eur(t.lease*1095)} · Kauf neu ${eur(t.buy)}</div><div class="row end">${btn("buy",k+":neu","Neu "+eur(t.buy),{off:lock||full||G.cash<t.buy})}${btn("buy",k+":gebraucht","Gebraucht "+eur(t.used),{off:lock||full||G.cash<t.used})}${btn("buy",k+":leasen","Mieten "+eur(t.lease)+"/Tag",{off:lock||full||G.cash<t.lease*30})}</div></div>`}).join("")+`</div>`}
+function askBtn(arg,sl,t,label){if(!G.city)return"Erst Stadtvertrag";if(G.rep<T[t].rep)return"ab Ansehen "+T[t].rep;if(sl.k?G.reqs.some(r=>r.k===sl.k):G.reqs.some(r=>G.extra[r.k]&&G.extra[r.k].w===sl.w&&r.t===t))return"Anfrage läuft";if(sl.k&&G.offers.some(o=>o.k===sl.k))return"Auftrag liegt in der Zentrale";if(!sl.k&&!hasRoom(sl.w,t))return"kein Platz für weiteren "+t;if(!free(t).length)return"kein freier "+t;return btn("ask",arg,label+" ("+chance(sl)+" %)",{off:G.cash<750})}
+function stationRows(w){return[...new Set(S.filter(s=>s.w===w).map(s=>s.t))].map(t=>ranking(w,t).map((e,i)=>`<div class="row between slot"><span class="row"><b>${i+1}. ${t}</b>${orgTag(e.own)}${e.sim?'<span class="small mut">fiktiv</span>':""}</span><span class="small mut">${e.own==="ICH"?"deine Position":partnerNote(e)||askBtn("s|"+e.k,SL(e.k),t,"Ersatz anfragen")}</span></div>`).join("")+`<div class="row slot small mut">${askBtn("z|"+w+"|"+t,{w,t},t,"Zusätzlichen "+t+" anfragen")}</div>`).join("")}
+function wList(){const q=filter.toLowerCase();return [...new Set(W.map(w=>w.bez))].sort().map(b=>{const ws=W.filter(w=>w.bez===b&&(w.id+" "+w.name+" "+b+" "+S.filter(s=>s.w===w.id).map(s=>s.t+" "+owner(s)).join(" ")).toLowerCase().includes(q)).sort((a,c)=>a.id-c.id);if(!ws.length)return"";
+ return`<h2>${b}</h2>`+ws.map(w=>{const types=[...new Set(S.filter(s=>s.w===w.id).map(s=>s.t))],m=G.jobs.filter(j=>SL(j.k).w===w.id).length;return`<details data-w="${w.id}" ${open[w.id]?"open":""}><summary>${w.id} ${esc(w.name)} <span class="mut small">${types.map(t=>ranking(w.id,t).length+"× "+t).join(", ")}${m?" · du: "+m:""}</span></summary>${stationRows(w.id)}</details>`}).join("")}).join("")}
+function vWachen(){return`<h2>Wachen in Berlin</h2><p class="mut small">RTW und NEF je Wache: Stand 2023 laut Abgeordnetenhaus-Drucksache 19/16675. Luftrettungsstandorte ergänzt. Wer welche Position fährt, ist bis auf wenige Partnerwachen Spielannahme. ITW, LNA und OrgL sind fiktive Positionen. Die Feuerwehr ist dein Partner. Ihre Positionen kannst du erst ab Ansehen 55 übernehmen, und nur, wenn Berlin gerade Unterstützung braucht. Die Bundeswehr kannst du nie verdrängen. Eine Anfrage kostet 750 €.</p><input id="q" placeholder="Suchen: Name, Nummer, Bezirk, Typ" value="${esc(filter)}" style="width:100%;box-sizing:border-box"><div id="wl">${wList()}</div>`}
+function vKonk(){const air=G.fleet.some(f=>T[f.t].air);const names=[...HIOS,...(air?["DRF","ADAC"]:[])].sort((a,b)=>orgRep(b)-orgRep(a));
+ return`<h2>Konkurrenz</h2><div class="card"><div class="row between"><b>${esc(G.name)}</b><span>Ansehen <b>${fr1(G.rep)}</b></span></div>${meter(G.rep)}<div class="small">${G.jobs.length} Positionen im Dienst</div></div><h2>Rangliste</h2><div class="tbl"><table><tr><th>Platz</th><th>Organisation</th><th>Ansehen</th><th>Positionen</th></tr>${[[G.name,G.rep,G.jobs.length,1],...names.map(c=>[c,orgRep(c),S.filter(s=>owner(s)===c).length])].sort((a,b)=>b[1]-a[1]).map((x,i)=>`<tr class="${x[3]?"mine":""}"><td>${i+1}</td><td>${esc(x[0])}</td><td>${fr1(x[1])}</td><td>${x[2]}</td></tr>`).join("")}</table></div><h2>Was die anderen haben</h2>`+names.map(c=>{const p=S.filter(s=>owner(s)===c),n={};p.forEach(s=>n[s.t]=(n[s.t]||0)+1);const k=kickP(c);
+  return`<details data-w="o${c}" ${open["o"+c]?"open":""}><summary>${c} · Ansehen ${fr1(orgRep(c))} <span class="mut small">${Object.entries(n).map(([t,v])=>v+"× "+t).join(", ")||"keine Positionen"}</span></summary>${meter(orgRep(c))}<div class="small">Für dich verdrängbar: <b>${k<=0?"nein":k<.35?"schwer":k<.7?"möglich":"leicht"}</b></div>${p.map(s=>`<div class="small slot">${s.t} · ${esc(where(s.k))}</div>`).join("")}</details>`}).join("")+(air?"":'<p class="mut small">DRF und ADAC Luftrettung tauchen auf, sobald du einen Hubschrauber hast.</p>')+`<h2>Partner</h2><div class="card s-job"><b>Berliner Feuerwehr</b><span class="small mut">${S.filter(s=>owner(s)==="Feuerwehr").length} Positionen. Die Feuerwehr ist dein Partner und keine Konkurrenz. Ab Ansehen 55 und wenn Berlin Unterstützung braucht, kannst du einzelne Positionen übernehmen.</span></div><div class="card s-job" style="margin-top:8px"><b>Bundeswehr</b><span class="small mut">${S.filter(s=>owner(s)==="Bundeswehr").length} Position. Die Bundeswehr ist Partner und keine Konkurrenz, ihre Position kannst du nicht verdrängen.</span></div>`}
+function vOrg(){const m=Math.max(1,...G.hist.map(Math.abs));
+ return`<h2>Bilanz der letzten ${G.hist.length} Tage</h2>${G.hist.length?`<div class="chart">${G.hist.map(v=>`<span title="${eur(v)}"><i style="${v>=0?"bottom:50%":"top:50%"};height:${Math.abs(v)/m*50}%;background:var(--${v>=0?"ok":"bad"})"></i></span>`).join("")}</div><div class="small mut">Höchster Ausschlag: ${eur(m)}. Grün ist Gewinn, Rot Verlust.</div>`:`<p class="mut">Die erste Abrechnung kommt um 00:00 Uhr.</p>`}
+ <h2>Pop-ups</h2><div class="row">${[["alle","Alle Ereignisse"],["schlecht","Nur schlechte"],["aus","Nur Entscheidungen"]].map(([k,l])=>btn("popmode",k,l,{p:G.popMode===k})).join("")}</div>
+ <h2>Konto</h2><div class="card"><div class="small">Angemeldet als <b>${esc(AUTH.name||AUTH.mail)}</b>${AUTH.mail&&AUTH.name!==AUTH.mail?" ("+esc(AUTH.mail)+")":""}. Dein Spielstand wird automatisch in deinem Konto gespeichert und auf jedem Gerät geladen, auf dem du dich anmeldest.</div><div class="row">${btn("logout","","Abmelden")}</div></div><h2>Promocode</h2><div class="card"><label for="pc">Code einlösen</label><input id="pc" autocapitalize="characters" autocomplete="off" placeholder="Code eingeben"><div class="row">${btn("redeem","","Einlösen",{p:1})}</div></div><h2>Deine Organisation</h2><div class="card"><label for="rn">Name</label><input id="rn" maxlength="50" value="${esc(G.name)}"><label for="rk">Kürzel</label><input id="rk" maxlength="6" value="${esc(G.kurz)}"><div class="row">${btn("rename","","Umbenennen",{p:1})}</div></div><h2>So rechnet das Spiel</h2><p class="small mut">Ein Spieltag dauert genau 1 Minute Echtzeit (1 Sekunde = 24 Spielminuten, 1 Spielstunde = 2,5 Sekunden). Das Tempo lässt sich nicht ändern und es gibt keine Pause, auch Pop-ups halten die Zeit nicht an. Die Zeit läuft nur, solange das Spiel sichtbar offen ist: Verlässt du die Seite oder wechselst die App, steht alles still. Jedes Fahrzeug muss einmal im Jahr zur HU, dafür braucht jede Position ein Reservefahrzeug (siehe „Werkstatt“). Abgerechnet wird um 00:00 Uhr. Preise und Tagessätze sind Schätzwerte für das Spiel, keine amtlichen Tarife. Dazu kommen 120 € Verwaltung pro Tag plus 60 € je Fahrzeug. Freie Fahrzeuge brauchen einen Stellplatz am Stützpunkt, jedes Fahrzeug darüber kostet 150 € Fremdparken pro Tag. Spenden steigen mit dem Ansehen. Kleine Ereignisse ändern nur die Zufriedenheit. Das Ansehen ändert sich durch Verträge, Großereignisse und zu viele Absagen in Folge. Wird eine Anfrage abgelehnt, nimmt Berlin dich manchmal trotzdem als Zusatz. Mit mehr Ansehen fährst du auf einer Wache weiter vorne und verdrängst eher andere. Der 1. und 2. Wagen bringen mehr Geld.</p><div class="row">${btn("reset","",resetArm?"Wirklich alles löschen":"Neu anfangen")}</div><p class="small mut">${saveInfo}</p>`}
+function clockText(){const d=dt(G.t),h=d.getUTCHours();return`<b>${fT(G.t)}</b><div>${WD[d.getUTCDay()]}, ${fD(G.t)}<div class="small">${h<6||h>=22?"Nachtschicht":h<14?"Frühdienst":"Spätdienst"} · Abrechnung in ${Math.ceil((DAY-G.t%DAY)/60)} Std.</div></div>`}
+function renderPop(){const el=document.getElementById("pop"),p=G&&G.pop[0];
+ const sig=p?p.t+p.h+p.x+G.pop.length:"";if(el.dataset.sig===sig)return;el.dataset.sig=sig;el.hidden=!p;if(!p){el.innerHTML="";return}
+ el.innerHTML=`<div class="box ${p.k}" role="dialog" aria-modal="true" aria-labelledby="ph"><div class="small mut">${fDT(p.t)}${G.pop.length>1?" · noch "+(G.pop.length-1)+" weitere":""}</div><h2 id="ph" style="margin:0">${esc(p.h)}</h2><p style="margin:0">${esc(p.x)}</p>${p.fx?`<b>${esc(p.fx)}</b>`:""}${p.o?p.o.map((o,i)=>`<button data-a="ok" data-v="${i}" class="${i?"":"p"}">${esc(o[0])}<br><span class="small">${esc(o[4]?fx(o[1],o[2],o[3]).replace(/^Zufriedenheit 0( · )?/,""):fx(o[1],o[2],o[3]))}</span></button>`).join(""):btn("ok",0,"Verstanden",{p:1})}</div>`;
+ el.querySelector("button").focus({preventScroll:true})}
+function render(){const app=document.getElementById("app");pending=false;renderPop();const nv0=app.querySelector("nav"),nvx=nv0?nv0.scrollLeft:0;
+ if(!AUTH.token){app.innerHTML=loginScreen();return}
+ if(isPortal()){document.getElementById("pop").hidden=true;app.innerHTML=vPortal();return}
+ if(!G){app.innerHTML=`<h1>Gründe deine Hilfsorganisation</h1><p class="mut">Spielstart am 01.01.2027 mit ${eur(BUDGET)}. Davon bezahlst du Stützpunkt, Stadtvertrag (${eur(FEE)}) und Fahrzeuge. Ein günstiger Stützpunkt lässt mehr Geld für RTWs, hat aber weniger Stellplätze. Konkurrenz: DRK, MHD, ASB und JUH.</p>${loginBox()}${oldName?`<div class="msg">Neue Spielversion mit neuem Start: Dein alter Spielstand passt nicht dazu. Der Name ist schon eingetragen.</div>`:""}${flash?`<div class="msg">${esc(flash)}</div>`:""}<div class="card" style="max-width:440px;margin-top:12px"><label for="fn">Name deiner HiO</label><input id="fn" maxlength="50" value="${esc(oldName?oldName[0]:"")}" placeholder="z. B. Spree-Rettung e. V."><label for="fk">Kürzel (optional)</label><input id="fk" maxlength="6" value="${esc(oldName?oldName[1]:"")}" placeholder="SRB"><label for="fs">Stützpunkt (wird beim Gründen bezahlt)</label><select id="fs">${BASES.map((b,i)=>`<option value="${i}">${b.b}: ${b.s}, ${b.p} · ${eur(b.price)} · ${b.cap} Plätze</option>`).join("")}</select><div id="bi" class="small">${bInfo(0)}</div><div class="small mut">Echte Straßen in Berliner Gewerbegebieten. Preise und Plätze sind Spielannahmen, kein echtes Angebot.</div><div class="row">${btn("found","","HiO gründen",{p:1})}</div></div>`;return}
+ const p=dailyParts(),b=p.inc-p.out,fr=usedSp(),inh=G.fleet.filter(f=>f.hs).length,avg=G.jobs.length?Math.round(G.jobs.reduce((a,j)=>a+j.sat,0)/G.jobs.length):null;
+ app.innerHTML=`<h1>${esc(G.name)}</h1><span class="mut">${esc(G.kurz)} · Stützpunkt ${esc(hqText())} · Stellplätze ${Math.min(fr,G.cap)}/${G.cap}</span>
+ <div class="clock${isNight()?" night":""}"><div class="row" id="clk" style="gap:14px">${clockText()}</div><div class="clk2">1 Tag = 1 Min.<br>läuft nur im offenen Spiel</div><div class="dayb"><i id="dayi" style="width:${(G.t%DAY)/DAY*100}%"></i></div></div>
+ <div class="stats"><div><span class="small mut">Konto</span><b class="${G.cash<0?"bad":""}">${eur(G.cash)}</b></div><div><span class="small mut">Bilanz pro Tag</span><b class="${b<0?"bad":"ok"}">${b>0?"+":""}${eur(b)}</b></div><div><span class="small mut">Ansehen${G.city?" · Platz "+place_():""}</span><b>${G.city?fr1(G.rep)+" / 100":"–"}</b><div class="bar"><i style="width:${G.rep}%"></i></div></div><div><span class="small mut">Frei / besetzt${avg!==null?" · Zufriedenheit "+avg+" %":""}</span><b>${fr} / ${G.jobs.length}${inh?" / "+inh+" HU":""}</b></div></div>
+ ${G.broke?`<div class="msg"><b>Insolvenz.</b> Fang unter „Organisation“ neu an.</div>`:""}${flash?`<div class="msg" role="status">${esc(flash)}</div>`:""}
+ <nav>${[["zentrale","Zentrale"+(G.offers.length?" ("+G.offers.length+")":"")],["news","Neuigkeiten"],["besetzt","Besetzt"],["fuhrpark","Fuhrpark"],["werkstatt","Werkstatt"+(huTodo().length?" ("+huTodo().length+")":"")],["wachen","Wachen"],["konk","Konkurrenz"],["org","Organisation"],...(ADMIN?[["admin","Admin"]]:[])].map(([k,l])=>`<button data-a="tab" data-v="${k}" class="${tab===k?"on":""}">${l}</button>`).join("")}</nav>
+ ${{zentrale:vZentrale,news:vNews,besetzt:vBesetzt,fuhrpark:vFuhrpark,werkstatt:vWerkstatt,wachen:vWachen,konk:vKonk,org:vOrg,admin:vAdmin}[tab]()}`;
+ const nv=app.querySelector("nav");if(nv){nv.scrollLeft=nvx;const on=nv.querySelector(".on");if(navFix&&on){nv.scrollLeft=on.offsetLeft-(nv.clientWidth-on.offsetWidth)/2;window.scrollTo(0,0)}}navFix=0}
+
+// Anmeldung mit Google (Supabase Auth) und Online-Speicher: ein Datensatz pro Konto in hio_leitstelle_profiles.
+// Die Datenbank erlaubt jedem Konto nur die eigene Zeile (Row Level Security).
+const SB={url:"https://aoeeugvbbrpepztyacxj.supabase.co",key:"sb_publishable_hqV5qPjLtKGG3ZNfz6z91g_Ne7_mElD"};
+let AUTH={};try{AUTH=JSON.parse(localStorage.getItem("hio_auth"))||{}}catch(e){}
+const jwt=t=>JSON.parse(decodeURIComponent(escape(atob(t.replace(/-/g,"+").replace(/_/g,"/")))));
+function setAuth(a){AUTH={token:a.access_token,refresh:a.refresh_token,exp:0};
+ try{const c=jwt(a.access_token.split(".")[1]);AUTH.exp=c.exp;AUTH.id=c.sub;AUTH.mail=c.email||"";AUTH.name=(c.user_metadata&&(c.user_metadata.full_name||c.user_metadata.name))||c.email||""}catch(e){}
+ try{localStorage.setItem("hio_auth",JSON.stringify(AUTH))}catch(e){}}
+function clearAuth(){AUTH={};try{localStorage.removeItem("hio_auth")}catch(e){}}
+async function refreshAuth(){const r=await fetch(SB.url+"/auth/v1/token?grant_type=refresh_token",{method:"POST",headers:{apikey:SB.key,"Content-Type":"application/json"},body:JSON.stringify({refresh_token:AUTH.refresh})});if(!r.ok)throw new Error("refresh");setAuth(await r.json())}
+async function authInit(){const h=new URLSearchParams(location.hash.slice(1)),q=new URLSearchParams(location.search),err=h.get("error_description")||q.get("error_description");
+ if(h.get("access_token")){setAuth({access_token:h.get("access_token"),refresh_token:h.get("refresh_token")});history.replaceState(null,"",location.pathname)}
+ else if(err){flash="Anmeldung fehlgeschlagen: "+err;history.replaceState(null,"",location.pathname)}
+ if(AUTH.token&&AUTH.exp-Date.now()/1000<120){try{await refreshAuth()}catch(e){clearAuth()}}}
+async function sbq(path,opt={}){if(!AUTH.token)throw new Error("nicht angemeldet");if(AUTH.exp-Date.now()/1000<60)await refreshAuth();
+ const r=await fetch(SB.url+"/rest/v1/"+path,{...opt,headers:{apikey:SB.key,Authorization:"Bearer "+AUTH.token,"Content-Type":"application/json",...(opt.headers||{})}});
+ if(!r.ok)throw new Error("HTTP "+r.status);const t=await r.text();return t?JSON.parse(t):null}
+const dbLoad=async()=>{const a=await sbq("hio_leitstelle_profiles?select=json,ts&user_id=eq."+AUTH.id);return a&&a[0]?a[0]:null};
+async function flush(){if(saving)return;saving=true;while(dirty){dirty=false;let a="",b="";
+ if(ref){try{if(G)await ref.set({json:JSON.stringify(G),ts:G.ts});else await ref.delete();a="ok"}catch(e){}}
+ if(AUTH.token){try{if(G)await sbq("hio_leitstelle_profiles?on_conflict=user_id",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({user_id:AUTH.id,json:JSON.stringify(G),ts:G.ts,updated_at:new Date().toISOString()})});else await sbq("hio_leitstelle_profiles?user_id=eq."+AUTH.id,{method:"DELETE"});b="ok"}catch(e){}}
+ saveInfo=b?"Spielstand in deinem Konto gespeichert.":AUTH.token?"Online-Speichern fehlgeschlagen, der Stand liegt nur in diesem Browser.":a?"Spielstand gespeichert.":"Nicht angemeldet: Der Stand liegt nur in diesem Browser."}saving=false}
+// ===== Promocodes und Admin =====
+// Ob ein Code gilt, entscheidet allein die Datenbank (einmal pro Konto, Ablauf, Limit). Ob jemand Admin ist, auch.
+let ADMIN=false,PROMOS=null,delArm="",redeeming=false;
+const rpc=(fn,body)=>sbq("rpc/"+fn,{method:"POST",body:JSON.stringify(body||{})});
+const rewText=a=>(a||[]).map(r=>r.k==="cash"?eur(r.n):r.k==="rep"?"Ansehen "+sg(r.n):r.k==="sat"?"Zufriedenheit "+sg(r.n):r.k==="slots"?r.n+(r.n===1?" Stellplatz":" Stellplätze"):r.k==="vehicle"?r.n+"× "+r.t+" ("+(r.q==="gebraucht"?"gebraucht":"neu")+")":r.k==="werk"?"eigene Werkstatt":r.k==="hu"?"HU für alle erneuert":"").filter(Boolean).join(", ");
+function applyReward(items){const out=[];for(const r of items||[]){const n=Math.round((+r.n||0)*10)/10;
+ if(r.k==="cash"){const v=Math.max(-1e9,Math.min(1e9,n));G.cash+=v;out.push(eur(v))}
+ else if(r.k==="rep"){if(G.city){const v=Math.max(-100,Math.min(100,n));G.rep=clamp(G.rep+v);out.push("Ansehen "+sg(v))}else out.push("Ansehen (wirkt erst nach dem Stadtvertrag, übersprungen)")}
+ else if(r.k==="sat"){const v=Math.max(-100,Math.min(100,n));G.jobs.forEach(j=>j.sat=clamp(j.sat+v));out.push("Zufriedenheit "+sg(v))}
+ else if(r.k==="slots"){const v=Math.max(0,Math.min(20,Math.round(n))),a=Math.min(v,Math.max(0,B().max-G.cap));G.cap+=a;out.push(a+(a===1?" Stellplatz":" Stellplätze"))}
+ else if(r.k==="vehicle"&&T[r.t]){const c=Math.max(0,Math.min(50,Math.round(n))),q=r.q==="gebraucht"?"gebraucht":"neu";for(let i=0;i<c;i++){const nr=Math.max(0,...G.fleet.filter(f=>f.t===r.t).map(f=>f.nr))+1;G.fleet.push({id:G.next++,t:r.t,nr,how:"gekauft",q,hu:huDate(q==="neu"?365:rnd(30,300)),res:0})}out.push(c+"× "+r.t)}
+ else if(r.k==="werk"){G.werk=1;out.push("eigene Werkstatt")}
+ else if(r.k==="hu"){G.fleet.forEach(f=>{if(!f.hs){f.hu=huDate(365);f.res=0;f.warned=0}});out.push("HU für alle erneuert")}}
+ return out.join(", ")}
+function adminLoad(){return rpc("hio_leitstelle_admin_list").then(l=>{PROMOS=l;render()}).catch(()=>{PROMOS=[];flash="Die Codes konnten nicht geladen werden.";render()})}
+function readReward(){const n=id=>+(val(id)||0),r=[],ck=id=>(document.getElementById(id)||{}).checked;
+ if(n("pr_cash"))r.push({k:"cash",n:Math.round(n("pr_cash"))});if(n("pr_rep"))r.push({k:"rep",n:n("pr_rep")});if(n("pr_sat"))r.push({k:"sat",n:n("pr_sat")});if(n("pr_slots"))r.push({k:"slots",n:Math.round(n("pr_slots"))});
+ if(n("pr_vn")&&T[val("pr_vt")])r.push({k:"vehicle",t:val("pr_vt"),n:Math.min(50,Math.round(n("pr_vn"))),q:val("pr_vq")==="gebraucht"?"gebraucht":"neu"});
+ if(ck("pr_werk"))r.push({k:"werk"});if(ck("pr_hu"))r.push({k:"hu"});return r}
+const promoSave=(c,r,note,mx,ex,act)=>rpc("hio_leitstelle_admin_save",{p_code:c,p_reward:r,p_note:note||null,p_max:mx||null,p_expires:ex||null,p_active:act});
+function vAdmin(){if(!ADMIN)return"";
+ const fld=(id,l,ph="")=>`<label class="small" for="${id}">${l}</label><input id="${id}" inputmode="decimal" placeholder="${ph}">`;
+ return`<h2>Admin</h2><p class="small mut">Nur für dein Konto sichtbar. Codes gelten einmal pro Spieler. Alles, was du hier einträgst, bekommt der Spieler beim Einlösen auf einmal.</p>
+ <div class="card"><h3>Neuer Promocode</h3><label class="small" for="pc_code">Code</label><div class="row" style="flex-wrap:nowrap"><input id="pc_code" autocapitalize="characters" autocomplete="off" placeholder="z. B. START2027" style="flex:1;min-width:0"><button data-a="pcrand">Zufall</button></div>
+ <label class="small" for="pc_note">Nachricht an den Spieler (optional)</label><input id="pc_note" maxlength="120" placeholder="Willkommensgeschenk">
+ ${fld("pr_cash","Geld in €","50000")}${fld("pr_rep","Ansehen (Punkte)","5")}${fld("pr_sat","Zufriedenheit aller Verträge","10")}${fld("pr_slots","Stellplätze am Stützpunkt","2")}
+ <label class="small" for="pr_vt">Fahrzeuge</label><div class="row" style="flex-wrap:nowrap"><select id="pr_vt" style="flex:2;min-width:0">${Object.keys(T).map(k=>`<option>${k}</option>`).join("")}</select><input id="pr_vn" inputmode="numeric" placeholder="Anzahl" style="flex:1;min-width:0"><select id="pr_vq" style="flex:1.2;min-width:0"><option value="neu">neu</option><option value="gebraucht">gebraucht</option></select></div>
+ <label class="row small"><input type="checkbox" id="pr_werk"> Eigene Werkstatt schenken</label><label class="row small"><input type="checkbox" id="pr_hu"> HU aller Fahrzeuge um ein Jahr erneuern</label>
+ ${fld("pc_max","Max. Einlösungen (leer = unbegrenzt)","100")}<label class="small" for="pc_exp">Gültig bis (leer = unbegrenzt)</label><input id="pc_exp" type="date">
+ <div class="row"><button class="p" data-a="pcsave">Code speichern</button>${isPortal()?"":'<button data-a="pcself">Mir direkt schenken</button>'}</div></div>
+ <h2>Codes${PROMOS?" ("+PROMOS.length+")":""}</h2>${PROMOS===null?'<p class="mut">Lade …</p>':PROMOS.length?`<div class="grid">`+PROMOS.map(c=>{const dead=!c.active||(c.expires_at&&new Date(c.expires_at)<new Date())||(c.max_uses&&c.used>=c.max_uses);return`<div class="card ${dead?"s-hu":"s-free"}"><div class="row between"><span class="tag plate">${esc(c.code)}</span><span class="small ${dead?"bad":"ok"}">${!c.active?"deaktiviert":c.max_uses&&c.used>=c.max_uses?"aufgebraucht":c.expires_at&&new Date(c.expires_at)<new Date()?"abgelaufen":"aktiv"}</span></div><div>${esc(rewText(c.reward))}</div>${c.note?`<div class="small mut">${esc(c.note)}</div>`:""}<div class="small">Eingelöst: <b>${c.used}</b>${c.max_uses?" von "+c.max_uses:""}${c.expires_at?" · gültig bis "+esc(new Date(c.expires_at).toLocaleDateString("de-DE")):""}</div><div class="row end"><button data-a="pctoggle" data-v="${esc(c.code)}">${c.active?"Deaktivieren":"Aktivieren"}</button><button data-a="pcdel" data-v="${esc(c.code)}">${delArm===c.code?"Wirklich löschen?":"Löschen"}</button></div></div>`}).join("")+`</div>`:'<p class="mut">Noch keine Codes.</p>'}`}
+// ===== Passwort-Anmeldung und Admin-Portal =====
+// Im Quelltext steht kein Passwort: Supabase prüft es, und die Datenbank entscheidet, wer verwalten darf.
+const ADMIN_MAIL="admin@leitstelle-hio.de";
+let loginName="",authBusy=false,ptab="players",PLAYERS=null,pEdit="",pArm="";
+const isPortal=()=>!!AUTH.token&&(AUTH.mail||"").toLowerCase()===ADMIN_MAIL;
+function pwAuth(signup){if(authBusy)return;const u=val("lu").trim(),pw=val("lp");loginName=u;
+ const mail=u.toLowerCase()==="admin"?ADMIN_MAIL:u;
+ const fail=m=>{authBusy=false;flash=m;render()};
+ if(!/^\S+@\S+\.\S+$/.test(mail)||!pw)return fail("Gib E-Mail und Passwort ein.");
+ if(signup&&mail.toLowerCase()===ADMIN_MAIL)return fail("Das Admin-Konto kann hier nicht erstellt werden.");
+ if(signup&&pw.length<8)return fail("Das Passwort braucht mindestens 8 Zeichen.");
+ authBusy=true;flash="Einen Moment …";render();
+ const url=SB.url+(signup?"/auth/v1/signup"+(/^https?:$/.test(location.protocol)?"?redirect_to="+encodeURIComponent(location.origin+location.pathname):""):"/auth/v1/token?grant_type=password");
+ fetch(url,{method:"POST",headers:{apikey:SB.key,"Content-Type":"application/json"},body:JSON.stringify({email:mail,password:pw})})
+ .then(async r=>{const d=await r.json().catch(()=>({}));
+  if(r.ok&&d.access_token){setAuth(d);location.reload();return}
+  if(r.ok&&signup)return fail("Fast fertig: Bestätige den Link in der E-Mail und melde dich dann an. Kommt keine Mail, gibt es das Konto vielleicht schon.");
+  const c=d.error_code||d.error||"",t=d.msg||d.error_description||"";
+  fail(r.status===429?"Zu viele Versuche. Warte kurz.":/not.confirmed/i.test(c+t)?"Die E-Mail-Adresse ist noch nicht bestätigt.":signup?"Konto konnte nicht erstellt werden"+(t?": "+t:"."):"E-Mail oder Passwort ist falsch.")})
+ .catch(()=>fail("Keine Verbindung zum Server."))}
+function playersLoad(){return rpc("hio_portal_players").then(l=>{PLAYERS=(l||[]).map(p=>{let g=null;try{g=typeof p.json==="string"?JSON.parse(p.json):p.json}catch(e){}return{...p,g}});render()}).catch(()=>{PLAYERS=[];flash="Die Spieler konnten nicht geladen werden.";render()})}
+function playerSave(id){const p=(PLAYERS||[]).find(x=>x.user_id===id);if(!p||!p.g)return;const g=JSON.parse(JSON.stringify(p.g)),num=(i,old)=>{const v=val(i).trim().replace(",",".");return v===""||!isFinite(+v)?old:+v};
+ g.name=val("pe_name").trim().slice(0,50)||g.name;g.kurz=val("pe_kurz").trim().toUpperCase().slice(0,6)||g.kurz;
+ g.cash=Math.round(num("pe_cash",g.cash));g.rep=Math.max(0,Math.min(100,num("pe_rep",g.rep)));g.cap=Math.max(0,Math.round(num("pe_cap",g.cap)));
+ if(g.cash>=0)g.broke=false;g.ts=Date.now();flash="Speichere …";
+ rpc("hio_portal_save",{p_user:id,p_json:JSON.stringify(g),p_ts:g.ts}).then(()=>{flash="Gespeichert.";pEdit="";return playersLoad()}).catch(()=>{flash="Speichern fehlgeschlagen.";render()})}
+function playerCard(p){const g=p.g,id=esc(p.user_id),f=(i,l,v)=>`<label class="small" for="${i}">${l}</label><input id="${i}" value="${esc(String(v??""))}">`;
+ return`<div class="card"><div class="row between"><b>${esc(g?g.name:"Unlesbarer Spielstand")}</b><span class="small mut">${esc(g&&g.kurz||"")}</span></div><div class="small">${esc(p.mail||p.user_id)}</div>${g?`<div class="small">Konto <b>${eur(g.cash)}</b> · Ansehen <b>${fr1(g.rep||0)}</b> · Stellplätze <b>${g.cap??"–"}</b> · Fahrzeuge <b>${(g.fleet||[]).length}</b>${g.broke?' · <span class="bad">insolvent</span>':""}</div>`:""}<div class="small mut">Zuletzt gespeichert: ${p.ts?esc(new Date(+p.ts).toLocaleString("de-DE")):"–"}</div>${pEdit===p.user_id&&g?f("pe_name","Name der HiO",g.name)+f("pe_kurz","Kürzel",g.kurz)+f("pe_cash","Geld in €",Math.round(g.cash))+f("pe_rep","Ansehen (0 bis 100)",g.rep)+f("pe_cap","Stellplätze",g.cap)+`<button class="p" data-a="psave" data-v="${id}">Änderungen speichern</button>`:""}<div class="row end">${g?`<button data-a="pedit" data-v="${id}">${pEdit===p.user_id?"Abbrechen":"Bearbeiten"}</button>`:""}<button data-a="pdel" data-v="${id}">${pArm===p.user_id?"Wirklich löschen?":"Spielstand löschen"}</button></div></div>`}
+function vPortal(){const head=`<h1>Admin-Portal</h1><p class="mut">Leitstelle Berlin HiO · Verwaltung, kein Spielbetrieb</p>${flash?`<div class="msg" role="status">${esc(flash)}</div>`:""}`,out=`<div class="row"><button data-a="logout">Abmelden</button></div>`;
+ if(!ADMIN)return head+`<div class="msg">Dieses Konto hat noch keine Admin-Rechte oder die Datenbank ist nicht erreichbar. Führe die Datei admin-portal.sql in Supabase aus und lade die Seite neu.</div>`+out;
+ return head+`<nav>${[["players","Spieler"],["codes","Promocodes"]].map(([k,l])=>`<button data-a="ptab" data-v="${k}" class="${ptab===k?"on":""}">${l}</button>`).join("")}</nav>`+(ptab==="codes"?vAdmin():`<h2>Spieler${PLAYERS?" ("+PLAYERS.length+")":""}</h2><p class="small mut">Ändere Spielstände am besten, wenn der Spieler nicht gerade spielt. Sonst überschreibt sein offenes Spiel deine Änderung.</p>${PLAYERS===null?'<p class="mut">Lade …</p>':PLAYERS.length?`<div class="grid">${PLAYERS.map(playerCard).join("")}</div>`:'<p class="mut">Noch keine Spielstände.</p>'}<div class="row"><button data-a="ptab" data-v="players">Neu laden</button></div>`)+out}
+async function signOut(){if(isPortal()){clearAuth();location.reload();return}dirty=true;saveLocal();while(saving)await new Promise(r=>setTimeout(r,100));await flush();G=null;
+ try{localStorage.removeItem("hio");localStorage.removeItem("hio_owner");localStorage.removeItem("hio_auth")}catch(e){}location.reload()}
+const NOHOST="Die Anmeldung braucht die gehostete Seite (https). Aus einer lokalen Datei geht sie nicht.";
+const LOGO={
+g:'<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>',
+d:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="#fff"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg>',
+m:'<svg viewBox="0 0 24 24" aria-hidden="true" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/></svg>'};
+function loginScreen(){return`<div class="login"><h1>Leitstelle Berlin HiO</h1><p class="mut">Gründe deine Hilfsorganisation und fahre Rettungsdienst für Berlin. Melde dich an, damit dein Spielstand in deinem Konto liegt und auf jedem Gerät weiterläuft.</p>${flash?`<div class="msg" role="status">${esc(flash)}</div>`:""}
+<div class="card"><button class="sso g" data-a="oauth" data-v="google">${LOGO.g}<span>Weiter mit Google</span></button><button class="sso d" data-a="oauth" data-v="discord">${LOGO.d}<span>Weiter mit Discord</span></button><div class="or"><span>oder mit E-Mail und Passwort</span></div><label for="lu">E-Mail</label><input id="lu" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="name@beispiel.de" value="${esc(loginName)}"><label for="lp">Passwort</label><input id="lp" type="password" autocomplete="current-password"><button class="p" data-a="pwlogin">Anmelden</button><button data-a="pwsignup">Neues Konto erstellen</button></div></div>`}
+const loginBox=()=>`<div class="small mut">Angemeldet als ${esc(AUTH.name||AUTH.mail)}.</div>`;
+function saveLocal(){if(!AUTH.token||isPortal())return;if(G)G.ts=Date.now();lastLocal=Date.now();try{G?localStorage.setItem("hio",JSON.stringify(G)):localStorage.removeItem("hio");if(G&&AUTH.id)localStorage.setItem("hio_owner",AUTH.id)}catch(e){}}
+function save(){if(!AUTH.token||isPortal())return;saveLocal();lastSync=Date.now();dirty=true;flush()}
+function tick(){const now=Date.now(),sec=Math.min(3,(now-lastReal)/1000);lastReal=now;
+ if(!G||G.broke||document.hidden)return;G.speed=1;
+ const ch=advance(sec*TPS);const c=document.getElementById("clk");if(c){c.innerHTML=clockText();c.parentNode.classList.toggle("night",isNight())}const di=document.getElementById("dayi");if(di)di.style.width=(G.t%DAY)/DAY*100+"%";
+ if(ch)pending=true;
+ const typing=document.activeElement&&["INPUT","SELECT"].includes(document.activeElement.tagName);
+ if(G.pop.length)renderPop();
+ if(pending&&!down&&!typing&&tab!=="admin")render();
+ if(now-lastSync>60000)save();else if(now-lastLocal>5000)saveLocal()}
+document.addEventListener("pointerdown",()=>down=true);
+for(const e of ["pointerup","pointercancel"])document.addEventListener(e,()=>setTimeout(()=>down=false,50));
+document.addEventListener("click",e=>{const b=e.target.closest("button[data-a]");if(!b)return;const a=b.dataset.a;if(a==="pcrand"){const el=document.getElementById("pc_code");if(el)el.value=Array.from(crypto.getRandomValues(new Uint8Array(8)),x=>"ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[x%32]).join("");return}tick();if(a!=="pcdel")delArm="";if(a!=="reset")resetArm=0;if(a!=="quit")quitArm="";if(a!=="sell")sellArm="";if(!["tab","found","speed","ok"].includes(a))flash="";if(a!=="pdel")pArm="";A[a](b.dataset.v);lastReal=Date.now();if(a!=="tab"&&!(a==="reset"&&resetArm))save();render()});
+document.addEventListener("change",e=>{if(e.target.dataset&&e.target.dataset.res){A.setres(e.target.dataset.res+"|"+e.target.value);save();e.target.blur();render();return}if(e.target.id==="fs"){const el=document.getElementById("bi");if(el)el.innerHTML=bInfo(+e.target.value)}});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.target.id==="lu"||e.target.id==="lp")){e.preventDefault();pwAuth(false);return}if(e.key==="Enter"&&e.target.id==="em"){e.preventDefault();A.mail();render()}if(e.key==="Enter"&&e.target.id==="pc"){e.preventDefault();A.redeem();render()}});
+document.addEventListener("input",e=>{if(e.target.id==="q"){filter=e.target.value;document.getElementById("wl").innerHTML=wList()}});
+document.addEventListener("toggle",e=>{const w=e.target.dataset&&e.target.dataset.w;if(w)open[w]=e.target.open},true);
+document.addEventListener("visibilitychange",()=>{if(document.hidden){if(G)save()}else lastReal=Date.now()});
+addEventListener("pagehide",()=>{if(G)save()});
+(async()=>{await authInit();if(isPortal()){try{ADMIN=(await rpc("hio_portal_is_admin"))===true}catch(e){ADMIN=false}render();if(ADMIN)playersLoad();return}let local=null;try{local=JSON.parse(localStorage.getItem("hio"));const ow=localStorage.getItem("hio_owner");if(local&&AUTH.id&&ow&&ow!==AUTH.id)local=null}catch(e){}
+ const timeout=p=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error("timeout")),10000))]);
+ let remote=null;
+ try{if(window.claude){const[d,u]=await timeout(Promise.all([claude.use("db"),claude.use("user")]));const id=u&&await u.id();if(d&&id){const r=d.collection("data/users/"+id).doc("save");const snap=await timeout(r.get());ref=r;if(snap&&snap.exists)remote=JSON.parse(snap.data().json)}}}catch(e){saveInfo="Online-Speicher nicht erreichbar, der Stand liegt nur in diesem Browser."}
+ let sbr=null;if(AUTH.token)try{const d=await timeout(dbLoad());if(d&&d.json)sbr=JSON.parse(d.json)}catch(e){}
+ G=[remote,local,sbr].filter(Boolean).sort((a,b)=>(b.ts||0)-(a.ts||0))[0]||null;
+ if(!AUTH.token)G=null;if(G&&G.v!==3){oldName=[G.name,G.kurz];G=null}
+ if(G&&G.cap==null){G.cap=BASES[G.base].cap;G.ext=0}
+ if(G){const naw=f=>f.t==="NAW";for(const f of G.fleet.filter(naw))if(f.how==="gekauft")G.cash+=Math.min(120000*(f.q==="neu"?1.8:.8),320000*.7);
+  G.jobs=G.jobs.filter(j=>j.t!=="NAW");G.offers=G.offers.filter(o=>o.t!=="NAW");G.reqs=G.reqs.filter(r=>r.t!=="NAW");G.fleet=G.fleet.filter(f=>!naw(f));for(const k in G.extra)if(G.extra[k].t==="NAW")delete G.extra[k]}
+ if(G){G.fwNeed=G.fwNeed||{};G.nextFw=G.nextFw||G.t+rnd(10,24)*DAY;delete G.konk.Bundeswehr;G.below=(G.below||[]).filter(x=>x!=="Bundeswehr");G.speed=1;G.werk=G.werk||0;for(const f of G.fleet)if(f.hu==null){f.hu=huDate(rnd(20,360));f.res=0}}
+ if(!ref&&!saveInfo)saveInfo="Der Spielstand liegt in diesem Browser.";lastReal=lastSync=Date.now();if(AUTH.token)try{ADMIN=(await timeout(rpc("hio_leitstelle_is_admin")))===true}catch(e){ADMIN=false}
+ render();if(G&&AUTH.token&&G!==sbr)save();setInterval(tick,250)})();
+</script>
+
+</body></html>
