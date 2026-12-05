@@ -439,13 +439,16 @@ const A={
  mailback(){mailSent="";flash=""},
  foundout(){leave()},
  accdel(){if(!G)oldName=[val("fn"),val("fk")];if(!accArm){accArm=1;return}accArm=0;deleteAccount()},
+ ppw(id){pPass=pPass===id?"":id;pEdit="";flash=""},
+ ppwsave(id){const pw=val("pe_pw");if(pw.length<8){flash="Das Passwort braucht mindestens 8 Zeichen.";return}flash="Speichere …";
+  rpc("hio_portal_set_password",{p_user:id,p_password:pw}).then(()=>{flash="Passwort geändert.";pPass="";render()}).catch(()=>{flash="Das Passwort konnte nicht geändert werden.";render()})},
  msend(){msgSend()},
  mload(){msgsLoad()},
  mreply(id){msgReply(id)},
  pwlogin(){pwAuth(false)},
  pwsignup(){pwAuth(true)},
- ptab(v){ptab=v;flash="";pEdit="";pArm="";if(v==="codes")adminLoad();else if(v==="msgs")msgsLoad();else playersLoad()},
- pedit(id){pEdit=pEdit===id?"":id;pArm="";flash=""},
+ ptab(v){ptab=v;flash="";pEdit="";pPass="";pArm="";if(v==="codes")adminLoad();else if(v==="msgs")msgsLoad();else playersLoad()},
+ pedit(id){pEdit=pEdit===id?"":id;pPass="";pArm="";flash=""},
  psave(id){playerSave(id)},
  pdel(id){if(pArm!==id){pArm=id;return}pArm="";rpc("hio_portal_delete",{p_user:id}).then(()=>{flash="Spielstand gelöscht.";return playersLoad()}).catch(()=>{flash="Löschen fehlgeschlagen.";render()})},
  logout(){flash="Melde ab …";signOut()},
@@ -588,7 +591,7 @@ function vAdmin(){if(!ADMIN)return"";
 const ADMIN_MAIL="admin@leitstelle-hio.de",TESTER_MAIL="tester@leitstelle-hio.de";
 const TEST_NAME="Test Hilfsdienst",TEST_KURZ="THD";
 let TESTER=false,MSGS=null,msgDraft="",replyDraft={},msgBusy=false;
-let loginName="",authBusy=false,ptab="players",PLAYERS=null,pEdit="",pArm="";
+let loginName="",authBusy=false,ptab="players",PLAYERS=null,pEdit="",pArm="",pPass="";
 const isPortal=()=>!!AUTH.token&&(AUTH.mail||"").toLowerCase()===ADMIN_MAIL;
 function pwAuth(signup){if(authBusy)return;const u=val("lu").trim(),pw=val("lp");loginName=u;
  const mail={admin:ADMIN_MAIL,tester:TESTER_MAIL}[u.toLowerCase()]||u;
@@ -621,10 +624,10 @@ function playerSave(id){const p=(PLAYERS||[]).find(x=>x.user_id===id);if(!p||!p.
  if(g.cash>=0)g.broke=false;g.ts=Date.now();flash="Speichere …";
  rpc("hio_portal_save",{p_user:id,p_json:JSON.stringify(g),p_ts:g.ts}).then(()=>{flash="Gespeichert.";pEdit="";return playersLoad()}).catch(()=>{flash="Speichern fehlgeschlagen.";render()})}
 function playerCard(p){const g=p.g,id=esc(p.user_id),f=(i,l,v)=>`<label class="small" for="${i}">${l}</label><input id="${i}" value="${esc(String(v??""))}">`;
- return`<div class="card"><div class="row between"><b>${esc(g?g.name:"Unlesbarer Spielstand")}</b><span class="small mut">${esc(g&&g.kurz||"")}</span></div><div class="small">${esc(p.mail||p.user_id)}</div>${g?`<div class="small">Konto <b>${eur(g.cash)}</b> · Ansehen <b>${fr1(g.rep||0)}</b> · Stellplätze <b>${g.cap??"–"}</b> · Fahrzeuge <b>${(g.fleet||[]).length}</b>${g.broke?' · <span class="bad">insolvent</span>':""}</div>`:""}<div class="small mut">Zuletzt gespeichert: ${p.ts?esc(new Date(+p.ts).toLocaleString("de-DE")):"–"}</div>${pEdit===p.user_id&&g?f("pe_name","Name der HiO",g.name)+f("pe_kurz","Kürzel",g.kurz)+f("pe_cash","Geld in €",Math.round(g.cash))+f("pe_rep","Ansehen (0 bis 100)",g.rep)+f("pe_cap","Stellplätze",g.cap)+`<button class="p" data-a="psave" data-v="${id}">Änderungen speichern</button>`:""}<div class="row end">${g?`<button data-a="pedit" data-v="${id}">${pEdit===p.user_id?"Abbrechen":"Bearbeiten"}</button>`:""}<button data-a="pdel" data-v="${id}">${pArm===p.user_id?"Wirklich löschen?":"Spielstand löschen"}</button></div></div>`}
+ return`<div class="card"><div class="row between"><b>${esc(g?g.name:p.json?"Unlesbarer Spielstand":"Noch kein Spielstand")}</b><span class="small mut">${esc(g&&g.kurz||"")}</span></div><div class="small">${esc(p.mail||p.user_id)}</div>${g?`<div class="small">Konto <b>${eur(g.cash)}</b> · Ansehen <b>${fr1(g.rep||0)}</b> · Stellplätze <b>${g.cap??"–"}</b> · Fahrzeuge <b>${(g.fleet||[]).length}</b>${g.broke?' · <span class="bad">insolvent</span>':""}</div>`:""}<div class="small mut">Zuletzt gespeichert: ${p.ts?esc(new Date(+p.ts).toLocaleString("de-DE")):"–"}</div>${pEdit===p.user_id&&g?f("pe_name","Name der HiO",g.name)+f("pe_kurz","Kürzel",g.kurz)+f("pe_cash","Geld in €",Math.round(g.cash))+f("pe_rep","Ansehen (0 bis 100)",g.rep)+f("pe_cap","Stellplätze",g.cap)+`<button class="p" data-a="psave" data-v="${id}">Änderungen speichern</button>`:""}${pPass===p.user_id?`<label class="small" for="pe_pw">Neues Passwort (mindestens 8 Zeichen)</label><input id="pe_pw" type="password" autocomplete="new-password"><button class="p" data-a="ppwsave" data-v="${id}">Passwort speichern</button>`:""}<div class="row end"><button data-a="ppw" data-v="${id}">${pPass===p.user_id?"Abbrechen":"Passwort ändern"}</button>${g?`<button data-a="pedit" data-v="${id}">${pEdit===p.user_id?"Abbrechen":"Bearbeiten"}</button>`:""}${p.json?`<button data-a="pdel" data-v="${id}">${pArm===p.user_id?"Wirklich löschen?":"Spielstand löschen"}</button>`:""}</div></div>`}
 function vPortal(){const head=`<h1>Admin-Portal</h1><p class="mut">Leitstelle Berlin HiO · Verwaltung, kein Spielbetrieb</p>${flash?`<div class="msg" role="status">${esc(flash)}</div>`:""}`,out=`<div class="row"><button data-a="logout">Abmelden</button></div>`;
  if(!ADMIN)return head+`<div class="msg">Dieses Konto hat noch keine Admin-Rechte oder die Datenbank ist nicht erreichbar. Führe die Datei admin-portal.sql in Supabase aus und lade die Seite neu.</div>`+out;
- return head+`<nav>${[["players","Spieler"],["msgs","Nachrichten"],["codes","Promocodes"]].map(([k,l])=>`<button data-a="ptab" data-v="${k}" class="${ptab===k?"on":""}">${l}</button>`).join("")}</nav>`+(ptab==="msgs"?`<h2>Nachrichten</h2>${msgList(true)}<div class="row"><button data-a="mload">Neu laden</button></div>`:ptab==="codes"?vAdmin():`<h2>Spieler${PLAYERS?" ("+PLAYERS.length+")":""}</h2><p class="small mut">Ändere Spielstände am besten, wenn der Spieler nicht gerade spielt. Sonst überschreibt sein offenes Spiel deine Änderung.</p>${PLAYERS===null?'<p class="mut">Lade …</p>':PLAYERS.length?`<div class="grid">${PLAYERS.map(playerCard).join("")}</div>`:'<p class="mut">Noch keine Spielstände.</p>'}<div class="row"><button data-a="ptab" data-v="players">Neu laden</button></div>`)+out}
+ return head+`<nav>${[["players","Spieler"],["msgs","Nachrichten"],["codes","Promocodes"]].map(([k,l])=>`<button data-a="ptab" data-v="${k}" class="${ptab===k?"on":""}">${l}</button>`).join("")}</nav>`+(ptab==="msgs"?`<h2>Nachrichten</h2>${msgList(true)}<div class="row"><button data-a="mload">Neu laden</button></div>`:ptab==="codes"?vAdmin():`<h2>Konten${PLAYERS?" ("+PLAYERS.length+")":""}</h2><p class="small mut">Ändere Spielstände am besten, wenn der Spieler nicht gerade spielt. Sonst überschreibt sein offenes Spiel deine Änderung.</p>${PLAYERS===null?'<p class="mut">Lade …</p>':PLAYERS.length?`<div class="grid">${PLAYERS.map(playerCard).join("")}</div>`:'<p class="mut">Noch keine Konten.</p>'}<div class="row"><button data-a="ptab" data-v="players">Neu laden</button></div>`)+out}
 let accArm=0;
 // Abmelden ohne Spielstand: nichts speichern und nichts in der Datenbank löschen
 function leave(){try{["hio","hio_owner","hio_synced"].forEach(k=>localStorage.removeItem(k))}catch(e){}clearAuth();location.reload()}
