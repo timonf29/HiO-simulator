@@ -228,7 +228,7 @@ const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const clamp=v=>Math.max(0,Math.min(100,v));
 const SL=k=>S.find(s=>s.k===k)||(G&&G.extra[k]), WA=id=>W.find(w=>w.id===id);
-const VERSION="V0.16 Alpha";
+const VERSION="V0.17 Alpha";
 const TPS=12,DAY=1440, EPOCH=Date.UTC(2027,0,1);
 const dt=m=>new Date(EPOCH+m*60000), z=n=>String(n).padStart(2,"0");
 const fD=m=>{const d=dt(m);return z(d.getUTCDate())+"."+z(d.getUTCMonth()+1)+"."+d.getUTCFullYear()};
@@ -296,6 +296,10 @@ const maxJobs=()=>3+Math.floor(G.rep*G.rep/200);
 const isFirst=t=>t==="RTW"&&!(G.had&&G.had[t])&&![...G.fleet,...((G.sp&&G.sp.fz)||[])].some(f=>f.t===t&&!(f.ab>G.t));
 const gotFirst=t=>(G.had||(G.had={}))[t]=1;
 const inDelivery=f=>!!(f.ab&&f.ab>G.t);
+// Warum ist kein Fahrzeug dieses Typs frei? Nennt jedes eigene Fahrzeug mit Grund.
+function whyBusy(t){const l=G.fleet.filter(f=>f.t===t);if(!l.length)return"Du hast noch keinen "+t+".";
+ return l.map(f=>{const j=G.jobs.find(j=>j.f===f.id);return esc(fname(f))+": "+(inDelivery(f)?"Lieferung am "+fD(f.ab):f.hs?"in der HU bis "+fD(f.hs.end):j?"im Dienst auf "+where(j.k):"frei")}).join("<br>")}
+const limitText=()=>"Vertragsgrenze erreicht ("+G.jobs.length+" von "+maxJobs()+"). Mehr Ansehen erlaubt mehr Verträge.";
 const BUDGET=1732500,FEE=2500,FREMD=150;
 // Eigene Werkstatt: Bau, Betrieb pro Tag, parallele Plätze, Anteil vom Externpreis, Dauer in Tagen
 const WK={build:350000,day:200,slots:2,own:.27,ownDays:1,extDays:2,warn:14,pen:.5};
@@ -335,7 +339,7 @@ const free=t=>G.fleet.filter(f=>f.t===t&&!f.hs&&!inDelivery(f)&&!G.jobs.some(j=>
 // Eigene Wache hat eine 77er-Nummer. Im Dienst zählt die Nummer der Wache, auf der das Fahrzeug steht.
 // Belegt: 71xx ASB, 72xx DRK, 73xx JUH, 74xx MHD, 75xx THW, 76xx DLRG
 const wnrOk=n=>Number.isInteger(n)&&n>=1000&&n<=9999&&!(n>=7000&&n<7700)&&!W.some(w=>w.id===n);
-const wnr=()=>wnrOk(G.wnr)&&(G.wnrSet||(G.wnr>=7700&&G.wnr<7800))?G.wnr:(G.wnr=7700+10*rnd(0,9));
+const wnr=()=>{if(!G.w7710){G.w7710=1;G.wnr=7710;G.wnrSet=1}return wnrOk(G.wnr)?G.wnr:(G.wnr=7710)};
 const funk=()=>G.funk||G.kurz;
 // Funkrufname: Funkname Stadt Fahrzeugtyp Wachnummer/Fahrzeugnummer
 const rufName=(typ,w,n)=>funk()+" Berlin "+(typ?typ+" ":"")+w+"/"+n;
@@ -585,7 +589,7 @@ function vZentrale(){
  let h=huBanner()+`<h2>Offene Aufträge</h2><p class="small mut">Verträge: <b>${G.jobs.length} von ${maxJobs()}</b>. Mit mehr Ansehen vergibt Berlin dir mehr Positionen gleichzeitig.</p>`;
  if(!G.offers.length)h+=`<p class="mut">Gerade liegt nichts vor. Neue Aufträge kommen im Laufe der Zeit herein.</p>`;
  h+=`<div class="grid">`+G.offers.slice().sort((a,b)=>a.bis-b.bis).map(o=>{const f=free(o.t).length,c=T[o.t].cost,g=o.pay-c;
-  return`<div class="card"><div class="row between"><span class="row"><span class="tag me">${o.t}</span><span class="tag">${o.ren?"Verlängerung":o.vert?"Vertretung":isZus(o.k)?"Zusatz":"Ersatz"}</span></span><b>${durName(o.dur)}</b></div>${place(SL(o.k))}${offerInfo(o)}<div>Du bekommst <b>${eur(o.pay)} pro Tag</b></div><div class="small">Kosten besetzt ${eur(c)} · <span class="${g>0?"ok":"bad"}">Überschuss ${eur(g)}/Tag, gesamt ${eur(g*o.dur)}</span></div><div class="small mut">Bei Annahme heute läuft er bis ${fD(G.t+o.dur*DAY)}<br>Eingang ${fDT(o.got)}<br>Angebot gilt noch ${left(o.bis)}</div><div class="small ${f?"ok":"bad"}">${f?"Freie "+o.t+": "+f:"Kein freier "+o.t+" im Fuhrpark"}</div><div class="row end">${btn("accept",o.id,"Annehmen",{p:1,off:!f||G.jobs.length>=maxJobs()})}${btn("decline",o.id,"Ablehnen")}</div></div>`}).join("")+`</div>`;
+  return`<div class="card"><div class="row between"><span class="row"><span class="tag me">${o.t}</span><span class="tag">${o.ren?"Verlängerung":o.vert?"Vertretung":isZus(o.k)?"Zusatz":"Ersatz"}</span></span><b>${durName(o.dur)}</b></div>${place(SL(o.k))}${offerInfo(o)}<div>Du bekommst <b>${eur(o.pay)} pro Tag</b></div><div class="small">Kosten besetzt ${eur(c)} · <span class="${g>0?"ok":"bad"}">Überschuss ${eur(g)}/Tag, gesamt ${eur(g*o.dur)}</span></div><div class="small mut">Bei Annahme heute läuft er bis ${fD(G.t+o.dur*DAY)}<br>Eingang ${fDT(o.got)}<br>Angebot gilt noch ${left(o.bis)}</div><div class="small ${f?"ok":"bad"}">${G.jobs.length>=maxJobs()?limitText():f?"Freie "+o.t+": "+f:"Kein freier "+o.t+"<br>"+whyBusy(o.t)}</div><div class="row end">${btn("accept",o.id,"Annehmen",{p:1,off:!f||G.jobs.length>=maxJobs()})}${btn("decline",o.id,"Ablehnen")}</div></div>`}).join("")+`</div>`;
  if(G.reqs.length)h+=`<h2>Laufende Anfragen an Berlin</h2>`+G.reqs.map(r=>`<p>${r.t} · ${esc(where(r.k))} · Chance ${r.c} % · Antwort am ${fDT(r.due)}</p>`).join("");
  return h+`<h2>Letzte Neuigkeiten</h2>`+G.news.slice(0,5).map(newsRow).join("")}
 function vNews(){return`<h2>Neuigkeiten</h2>`+G.news.map(newsRow).join("")}
@@ -631,7 +635,7 @@ function vFuhrpark(){const st=f=>{const j=jobOf(f);return inDelivery(f)?`<span c
  if(fsub==="fz")return seg+h;
  h="";
  return seg+`<h2>Beschaffen</h2><p class="mut small">Dein erster RTW kommt sofort. Sonst Lieferzeit: neu ${DELIV.neu} Tage, gebraucht ${DELIV.gebraucht} Tage, Miete ${DELIV.leasen} Tage. Miete: erste Rate für 30 Tage sofort, danach ab Lieferung täglich. Gemietete Fahrzeuge kannst du jederzeit zurückgeben, solange sie frei sind. Ein gekauftes Fahrzeug kann ein gemietetes auf der Position ablösen (unter „Besetzt“ → „Fahrzeug tauschen“). Auf Dauer ist Mieten aber deutlich teurer als Kaufen. Gebrauchte Fahrzeuge sind billiger, aber pannenanfälliger: Die Zufriedenheit pendelt sich bei etwa 60 statt 70 % ein und dein Ansehen wächst langsamer.</p>${usedSp()>=G.cap?`<p class="bad small">Alle Stellplätze sind belegt. Setze ein Fahrzeug ein, verkaufe eins oder baue den Stützpunkt aus.</p>`:""}<div class="grid">`+Object.entries(T).map(([k,t])=>{const lock=!G.city||G.rep<t.rep,full=usedSp()>=G.cap;return`<div class="card"><div class="row between"><span class="tag">${k}</span><span class="small ${lock?"bad":"ok"}">${lock?"ab Ansehen "+t.rep:"freigeschaltet"}</span></div><h3>${t.n}</h3><div class="small mut">Besetzt: Kosten ${eur(t.cost)}, Vergütung ca. ${eur(t.pay)} pro Tag</div><div class="small mut">Miete über 3 Jahre ${eur(t.lease*1095)} · Kauf neu ${eur(t.buy)}</div><div class="row end">${btn("buy",k+":neu","Neu "+eur(t.buy),{off:lock||full||G.cash<t.buy})}${btn("buy",k+":gebraucht","Gebraucht "+eur(t.used),{off:lock||full||G.cash<t.used})}${btn("buy",k+":leasen","Mieten "+eur(t.lease)+"/Tag",{off:lock||full||G.cash<t.lease*30})}</div></div>`}).join("")+`</div>`}
-function askBtn(arg,sl,t,label){if(!G.city)return"Erst Stadtvertrag";if(G.rep<T[t].rep)return"ab Ansehen "+T[t].rep;if(sl.k?G.reqs.some(r=>r.k===sl.k):G.reqs.some(r=>G.extra[r.k]&&G.extra[r.k].w===sl.w&&r.t===t))return"Anfrage läuft";if(sl.k&&G.offers.some(o=>o.k===sl.k))return"Auftrag liegt in der Zentrale";if(!sl.k&&!hasRoom(sl.w,t))return"kein Platz für weiteren "+t;if(G.reqs.length>=REQ_MAX)return"höchstens "+REQ_MAX+" Anfragen gleichzeitig";if(G.jobs.length+G.reqs.length>=maxJobs())return"Vertragsgrenze erreicht";if(!free(t).length)return"kein freier "+t;return btn("ask",arg,label+" ("+chance(sl)+" %)",{off:G.cash<750})}
+function askBtn(arg,sl,t,label){if(!G.city)return"Erst Stadtvertrag";if(G.rep<T[t].rep)return"ab Ansehen "+T[t].rep;if(sl.k?G.reqs.some(r=>r.k===sl.k):G.reqs.some(r=>G.extra[r.k]&&G.extra[r.k].w===sl.w&&r.t===t))return"Anfrage läuft";if(sl.k&&G.offers.some(o=>o.k===sl.k))return"Auftrag liegt in der Zentrale";if(!sl.k&&!hasRoom(sl.w,t))return"kein Platz für weiteren "+t;if(G.reqs.length>=REQ_MAX)return"höchstens "+REQ_MAX+" Anfragen gleichzeitig";if(G.jobs.length+G.reqs.length>=maxJobs())return"Vertragsgrenze erreicht";if(!free(t).length)return"kein freier "+t+"<br>"+whyBusy(t);return btn("ask",arg,label+" ("+chance(sl)+" %)",{off:G.cash<750})}
 // Eigene Positionen zeigen den Funknamen des Fahrzeugs, das dort gerade fährt
 function ownName(k){const j=G.jobs.find(j=>j.k===k),f=j&&G.fleet.find(f=>f.id===j.f);return f?plate(f.t,fname(f)):"deine Position"}
 function stationRows(w){return[...new Set(S.filter(s=>s.w===w).map(s=>s.t))].map(t=>ranking(w,t).map((e,i)=>`<div class="row between slot"><span class="row"><b>${i+1}. ${t}</b>${orgTag(e.own)}${e.sim?'<span class="small mut">fiktiv</span>':""}</span><span class="small mut">${e.own==="ICH"?ownName(e.k):partnerNote(e)||askBtn("s|"+e.k,SL(e.k),t,"Ersatz anfragen")}</span></div>`).join("")+`<div class="row slot small mut">${askBtn("z|"+w+"|"+t,{w,t},t,"Zusätzlichen "+t+" anfragen")}</div>`).join("")}
